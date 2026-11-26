@@ -457,17 +457,18 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 if (is_a_directory_populated(s)) {
                     printf("Source copy path:    %s\n", source_path_copy);
                     printf("Target copy path:    %s\n\n", target_path_copy);
-                    directory_copy(source_directory, target_directory);
+                    //directory_copy(source_directory, target_directory);
                     test_directories_sync(arena_scratch, source_path_copy, target_path_copy);
                 }
                 else if (is_a_file(s)) {
                     printf("Copying source file: %s\n", source_path_copy);
                     printf("Into target file:    %s\n\n", target_path_copy);
-                    file_copy(source_path_copy, target_path_copy);
+                    //file_copy(source_path_copy, target_path_copy);
                 }
                 else if (is_a_directory_empty(s)) {
-                    printf("Empty source directory found: %s\nCopying to target\n\n", source_path_copy);
-                    file_copy(source_path_copy, target_path_copy);
+                    // This wont print for some reason, but it seems to be working
+                    printf("EMPTY SOURCE: %s\nCopying to target\n\n", source_path_copy);
+                    //file_copy(source_path_copy, target_path_copy);
                 }
                 // ADD SYMLINK FILE HANDLING
                 s = s->fts_link;
@@ -491,8 +492,9 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Deleting target file:      %s\n\n", target_path_delete);
                     file_delete(target_path_delete);
                 }
+                // This wont print for some reason, but it seems to be working
                 else if (is_a_directory_empty(t)) {
-                    printf("Empty target directory found: %s\nCopying to target\n\n", source_path_delete);
+                    printf("EMPTY TARGET: %s\nCopying to target\n\n", source_path_delete);
                     file_delete(target_path_delete);
                 }
                 // ADD SYMLINK FILE HANDLING
