@@ -459,18 +459,18 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 if (is_a_directory_populated(s)) {
                     printf("Source copy path:    %s\n", source_path_copy);
                     printf("Target copy path:    %s\n\n", target_path_copy);
-                    directory_copy(source_directory, target_directory);
+                    //directory_copy(source_directory, target_directory);
                     test_directories_sync(arena_scratch, source_path_copy, target_path_copy);
                 }
                 else if (is_a_file(s) || is_a_symlink(s)) {
                     printf("Copying source file: %s\n", source_path_copy);
                     printf("Into target file:    %s\n\n", target_path_copy);
-                    file_copy(source_path_copy, target_path_copy);
+                    //file_copy(source_path_copy, target_path_copy);
                 }
                 else if (is_a_directory_empty(s)) {
                     // This wont print for some reason, but it seems to be working
                     printf("EMPTY SOURCE: %s\nCopying to target\n\n", source_path_copy);
-                    file_copy(source_path_copy, target_path_copy);
+                    //file_copy(source_path_copy, target_path_copy);
                 }
 
                 // ADD ERROR HANDLING FOR UNRECOGNIZED FILE TYPES HERE
@@ -489,17 +489,17 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 printf("Target delete path:        %s\n", target_path_delete);
                 if (is_a_directory_populated(t)) {
                 printf("Deleting target directory: %s\n\n", target_path_delete);
-                    directory_delete(target_path_delete);
+                    //directory_delete(target_path_delete);
                     test_directories_sync(arena_scratch, source_path_delete, target_path_delete);
                 }
                 else if (is_a_file(t) || is_a_symlink(t)) {
                     printf("Deleting target file:      %s\n\n", target_path_delete);
-                    file_delete(target_path_delete);
+                    //file_delete(target_path_delete);
                 }
                 // This wont print for some reason, but it seems to be working
                 else if (is_a_directory_empty(t)) {
                     printf("EMPTY TARGET: %s\nCopying to target\n\n", source_path_delete);
-                    file_delete(target_path_delete);
+                    //file_delete(target_path_delete);
                 }
 
                 // ADD ERROR HANDLING FOR UNRECOGNIZED FILE TYPES HERE
@@ -515,9 +515,9 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
 
             // If both files have the same name...
             if (string_comparison == 0) {
-                // ... and both are directories
+                // ... and both are directories with data in them...
                 if (is_a_directory_populated(s) && is_a_directory_populated(t)) {
-                    // Skip to the next entry by moving both pointers forward
+                    // Skip to the next entry by moving both pointers forward and leave it to the next recursion
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
                     printf("Are both directories and have the same name. Passing both file paths to next recursion\n\n");
@@ -528,20 +528,8 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 // Otherwise, if both are regular files or both are symlinks
                 else if ((is_a_file(s) && is_a_file(t)) ||
                          (is_a_symlink(s) && is_a_symlink(t))) {
-                    // ... and the source was edited more recently than the target, or the target was edited more recently than the source,
-                    // overwrite the source to the target, regardless if the target was edited more recently
-                    if ((s->fts_statp->st_mtime > t->fts_statp->st_mtime) ||
-                        (s->fts_statp->st_mtime < t->fts_statp->st_mtime)) {
-                            printf("Source: %s\n", source_path);
-                            printf("Target: %s\n", target_path);
-                            printf("Are both files and one was edited more recently than the other. Overwriting source to target\n\n");
-                            file_copy(source_path, target_path);
-                            test_directories_sync(arena_scratch, source_path, target_path);
-                            s = s->fts_link;
-                            t = t->fts_link;
-                    }
-                    // ... or if the source and target have the same last edit date,
-                    else if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
+                    // And the source and target have the same last edit date, skip over them. Nothing to do here
+                    if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
                         printf("Source: %s\n", source_path);
                         printf("Target: %s\n", target_path);
                         printf("Are both files and have the same edit time. Moving both pointers forward\n\n");
@@ -549,21 +537,25 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                         s = s->fts_link;
                         t = t->fts_link;
                     }
+                    // Otherwise, if the source was edited more recently than the target, or the target was edited more recently than the source,
+                    // overwrite the source to the target, regardless if the target was edited more recently
+                    else if ((s->fts_statp->st_mtime > t->fts_statp->st_mtime) ||
+                        (s->fts_statp->st_mtime < t->fts_statp->st_mtime)) {
+                            printf("Source: %s\n", source_path);
+                            printf("Target: %s\n", target_path);
+                            printf("Are both files and one was edited more recently than the other. Overwriting source to target\n\n");
+                            //file_copy(source_path, target_path);
+                            test_directories_sync(arena_scratch, source_path, target_path);
+                            s = s->fts_link;
+                            t = t->fts_link;
+                    }
                 }
-                // This might be able to be converted to its own function
-                // Have to find out whether these conditions remain the same with < or > 0
-                // else if
-                // one is a populated directory and one is not
-                // MAKE SURE TO SEPARATE THESE INTO DIFFERENT ELSE STATEMENTS
+
+                // Handle unmatching file types
                 // else if ((is_a_directory_populated(s) && !is_a_directory_populated(t)) {}
                 // else if (is_a_file(s) && !is_a_file(t)) {}
                 // else if (is_a_symlink(s) && !is_a_symlink(t)) {}
                 // else if (is_a_directory_empty(s) && !is_a_directory_empty(FTSENT *entry))) {}
-                }
-                // one is an empty directory and one is not
-                // one is a file and one is not
-                // one is a symlink and one is not
-
 
                 // Otherwise, throw an error and terminate the function, since neither is a directory, file, or synmlink
                 // and the code isn't designed to handle files that are not that
@@ -590,13 +582,13 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
     // Cleanup
     fts_close(source_handle);
     fts_close(target_handle);
-    printf("Arena before reset: ");
-    arena_print_info(arena_scratch);
-    // NOTE: Arena contents pile up here, but that's fine for now. Can optimize later.
-    // arena_rewind(arena_scratch, checkpoint);
-    // Arena reset instead of rewind
-    arena_scratch->current_offset = 0; // Not sure if this will cause isssues, but seems to work fine for now
-    printf("Arena after reset: ");
-    arena_print_info(arena_scratch);
-    printf("\n\n");
+
+    // printf("Arena before reset: ");
+    // arena_print_info(arena_scratch);
+
+    arena_scratch->current_offset = 0;
+
+    // printf("Arena after reset: ");
+    // arena_print_info(arena_scratch);
+    //printf("\n\n");
 }
