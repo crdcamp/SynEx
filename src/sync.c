@@ -550,8 +550,18 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                         t = t->fts_link;
                     }
                 }
+                // This might be able to be converted to its own function
+                // Have to find out whether these conditions remain the same with < or > 0
                 // else if
-                // one is a directory and one is not
+                // one is a populated directory and one is not
+                else if (is_a_directory_populated(s) && !is_a_directory_populated(t)) {
+                    // Delete the target and overwrite the source
+                    directory_delete(target_path);
+                    directory_copy(source_path, target_path);
+                    // Call recursion
+                    // Move both pointers forward
+                }
+                // one is an empty directory and one is not
                 // one is a file and one is not
                 // one is a symlink and one is not
 
