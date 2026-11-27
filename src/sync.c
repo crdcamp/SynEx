@@ -550,27 +550,10 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                         t = t->fts_link;
                     }
                 }
-
-                //  NEXT STEPS
-                // TEST THE ABOVE FUNCTIONS with the deleting/copying uncommented.
-                // You should be sure that they work for the cases they are meant to handle
-                // You can avoid a lot of headaches in general by doing this between each section
-
-                // ADD SYMLINK FILE HANDLING
-                // Looks like we need to implement symlinks after all due to C header files
-                // ...kinda anticipated this anyway
-
-                // You're gonna want to really study up on symbolic links before you do any of this.
-                // There's no point in just diving in when you barely understand what it is
-                // that you're working with here
-
-                // It's possible that this could be as simple as just adding an or statement to the file
-                // and directory checks, but I have a feeling it might not be that simple
-
-                // Then you're gonna want to make some sort of test function that works on a specific
-                // C project to figure this out and ensure it works
-
-                //else if ((s->fts_info == FTS_SL) && (t->fts_info == FTS_SL)) {}
+                // else if
+                // one is a directory and one is not
+                // one is a file and one is not
+                // one is a symlink and one is not
 
 
                 // Otherwise, throw an error and terminate the function, since neither is a directory, file, or synmlink
