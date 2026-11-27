@@ -554,12 +554,11 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 // Have to find out whether these conditions remain the same with < or > 0
                 // else if
                 // one is a populated directory and one is not
-                else if (is_a_directory_populated(s) && !is_a_directory_populated(t)) {
-                    // Delete the target and overwrite the source
-                    directory_delete(target_path);
-                    directory_copy(source_path, target_path);
-                    // Call recursion
-                    // Move both pointers forward
+                // MAKE SURE TO SEPARATE THESE INTO DIFFERENT ELSE STATEMENTS
+                // else if ((is_a_directory_populated(s) && !is_a_directory_populated(t)) {}
+                // else if (is_a_file(s) && !is_a_file(t)) {}
+                // else if (is_a_symlink(s) && !is_a_symlink(t)) {}
+                // else if (is_a_directory_empty(s) && !is_a_directory_empty(FTSENT *entry))) {}
                 }
                 // one is an empty directory and one is not
                 // one is a file and one is not
