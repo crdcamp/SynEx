@@ -459,18 +459,18 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 if (is_a_directory_populated(s)) {
                     printf("Source copy path:    %s\n", source_path_copy);
                     printf("Target copy path:    %s\n\n", target_path_copy);
-                    //directory_copy(source_directory, target_directory);
+                    directory_copy(source_directory, target_directory);
                     test_directories_sync(arena_scratch, source_path_copy, target_path_copy);
                 }
                 else if (is_a_file(s) || is_a_symlink(s)) {
                     printf("Copying source file: %s\n", source_path_copy);
                     printf("Into target file:    %s\n\n", target_path_copy);
-                    //file_copy(source_path_copy, target_path_copy);
+                    file_copy(source_path_copy, target_path_copy);
                 }
                 else if (is_a_directory_empty(s)) {
                     // This wont print for some reason, but it seems to be working
                     printf("EMPTY SOURCE: %s\nCopying to target\n\n", source_path_copy);
-                    //file_copy(source_path_copy, target_path_copy);
+                    file_copy(source_path_copy, target_path_copy);
                 }
 
                 // ADD ERROR HANDLING FOR UNRECOGNIZED FILE TYPES HERE
@@ -489,17 +489,17 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 printf("Target delete path:        %s\n", target_path_delete);
                 if (is_a_directory_populated(t)) {
                 printf("Deleting target directory: %s\n\n", target_path_delete);
-                    //directory_delete(target_path_delete);
+                    directory_delete(target_path_delete);
                     test_directories_sync(arena_scratch, source_path_delete, target_path_delete);
                 }
                 else if (is_a_file(t) || is_a_symlink(t)) {
                     printf("Deleting target file:      %s\n\n", target_path_delete);
-                    //file_delete(target_path_delete);
+                    file_delete(target_path_delete);
                 }
                 // This wont print for some reason, but it seems to be working
                 else if (is_a_directory_empty(t)) {
                     printf("EMPTY TARGET: %s\nCopying to target\n\n", source_path_delete);
-                    //file_delete(target_path_delete);
+                    file_delete(target_path_delete);
                 }
 
                 // ADD ERROR HANDLING FOR UNRECOGNIZED FILE TYPES HERE
@@ -535,7 +535,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                             printf("Source: %s\n", source_path);
                             printf("Target: %s\n", target_path);
                             printf("Are both files and one was edited more recently than the other. Overwriting source to target\n\n");
-                            //file_copy(source_path, target_path);
+                            file_copy(source_path, target_path);
                             test_directories_sync(arena_scratch, source_path, target_path);
                             s = s->fts_link;
                             t = t->fts_link;
