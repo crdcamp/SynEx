@@ -1,5 +1,5 @@
-- [ ] Implement empty directory handling: An empty source directory not found in the target should be copied over, an empty target directory not found in the source should be deleted.
 - [ ] Implement symlink handling
+- [ ] Add better error handling for file type checking
 - [ ] Implement what happens if:
   - Source if a file and target is directory
   - Target is a file and source is a directory
@@ -11,3 +11,4 @@
 - [ ] Check if `continue` implementation could save some additional processing
 - [ ] Make file handling (fts_open and fts_close calls) more efficient if needed. Test its placement in each branch
 - [ ] Determine if an arena rewind would be preferred to the arena reset (likely not)
+- [x] Implement empty directory handling: An empty source directory not found in the target should be copied over, an empty target directory not found in the source should be deleted.

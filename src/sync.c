@@ -2,6 +2,7 @@
 #include "../include/arena.h"
 #include <fts.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <string.h>
 
 // Pass to `fts_open()` to sort files alphabetically
@@ -162,9 +163,10 @@ bool is_a_file(FTSENT *entry) {
     else return false;
 }
 
-// bool is_a_symlink(FTSENT *entry) {
-
-// }
+bool is_a_symlink(FTSENT *entry) {
+    if ((entry != NULL) && entry->fts_info == FTS_SL) return true;
+    else return false;
+}
 
 /*
 Visit each depth level of the source and target directory paths
@@ -460,7 +462,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     //directory_copy(source_directory, target_directory);
                     test_directories_sync(arena_scratch, source_path_copy, target_path_copy);
                 }
-                else if (is_a_file(s)) {
+                else if (is_a_file(s) || is_a_symlink(s)) {
                     printf("Copying source file: %s\n", source_path_copy);
                     printf("Into target file:    %s\n\n", target_path_copy);
                     //file_copy(source_path_copy, target_path_copy);
@@ -470,7 +472,9 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("EMPTY SOURCE: %s\nCopying to target\n\n", source_path_copy);
                     //file_copy(source_path_copy, target_path_copy);
                 }
-                // ADD SYMLINK FILE HANDLING
+
+                // ADD ERROR HANDLING FOR UNRECOGNIZED FILE TYPES HERE
+
                 s = s->fts_link;
             }
         }
@@ -485,19 +489,21 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 printf("Target delete path:        %s\n", target_path_delete);
                 if (is_a_directory_populated(t)) {
                 printf("Deleting target directory: %s\n\n", target_path_delete);
-                    directory_delete(target_path_delete);
+                    //directory_delete(target_path_delete);
                     test_directories_sync(arena_scratch, source_path_delete, target_path_delete);
                 }
-                else if (is_a_file(t)) {
+                else if (is_a_file(t) || is_a_symlink(t)) {
                     printf("Deleting target file:      %s\n\n", target_path_delete);
-                    file_delete(target_path_delete);
+                    //file_delete(target_path_delete);
                 }
                 // This wont print for some reason, but it seems to be working
                 else if (is_a_directory_empty(t)) {
                     printf("EMPTY TARGET: %s\nCopying to target\n\n", source_path_delete);
-                    file_delete(target_path_delete);
+                    //file_delete(target_path_delete);
                 }
-                // ADD SYMLINK FILE HANDLING
+
+                // ADD ERROR HANDLING FOR UNRECOGNIZED FILE TYPES HERE
+
                 t = t->fts_link;
             }
         }
@@ -519,8 +525,9 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     s = s->fts_link;
                     t = t->fts_link;
                 }
-                // Otherwise, if both are regular files
-                else if (is_a_file(s) && is_a_file(t)) {
+                // Otherwise, if both are regular files or both are symlinks
+                else if ((is_a_file(s) && is_a_file(t)) ||
+                         (is_a_symlink(s) && is_a_symlink(t))) {
                     // ... and the source was edited more recently than the target, or the target was edited more recently than the source,
                     // overwrite the source to the target, regardless if the target was edited more recently
                     if ((s->fts_statp->st_mtime > t->fts_statp->st_mtime) ||

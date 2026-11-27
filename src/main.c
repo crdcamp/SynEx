@@ -11,7 +11,7 @@ int main(void) {
 
     // Define test directories and test the sync function
     char *source = "TestDirs/Source/";
-    char *target = "TestDirs/Target/";
+    char *target = "TestDirs/Target";
     test_directories_sync(&arena_scratch, source, target);
     printf("Directories successfully synced\n");
 
