@@ -162,9 +162,22 @@ bool is_a_file(FTSENT *entry) {
     if ((entry != NULL) && entry->fts_info == FTS_F) return true;
     else return false;
 }
-
 bool is_a_symlink(FTSENT *entry) {
     if ((entry != NULL) && entry->fts_info == FTS_SL) return true;
+    else return false;
+}
+// Might wanna make this return a struct containing the relevant information
+// since we don't wanna have to rerun all these checks
+// ... Might be a good idea to implement that for the above checks
+// as well. These could all maybe be culminated into one function that
+// returns one struct
+// The reuse of this struct could also maybe save some additional processing...
+// think carefully before implementing though. Could just overcomlicate things
+bool different_file_types(FTSENT *source, FTSENT *target) {
+    if (is_a_directory_populated(source) && !is_a_directory_populated(target)) return true;
+    else if (is_a_file(source) && !is_a_file(target)) return true;
+    else if (is_a_symlink(source) && !is_a_symlink(target)) return true;
+    else if (is_a_directory_empty(source) && !is_a_directory_empty(target)) return true;
     else return false;
 }
 
@@ -520,6 +533,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     // Skip to the next entry by moving both pointers forward and leave it to the next recursion
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
+
                     printf("Are both directories and have the same name. Passing both file paths to next recursion\n\n");
                     test_directories_sync(arena_scratch, source_path, target_path);
                     s = s->fts_link;
@@ -550,8 +564,10 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                             t = t->fts_link;
                     }
                 }
+                //if (string_comparison < 0)
 
                 // Handle unmatching file types
+                // This should likely be a function to make the code a bit more legible
                 // else if ((is_a_directory_populated(s) && !is_a_directory_populated(t)) {}
                 // else if (is_a_file(s) && !is_a_file(t)) {}
                 // else if (is_a_symlink(s) && !is_a_symlink(t)) {}
@@ -559,13 +575,13 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
 
                 // Otherwise, throw an error and terminate the function, since neither is a directory, file, or synmlink
                 // and the code isn't designed to handle files that are not that
-                else {
-                    printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
-                           source_path,
-                           FTS_INFO_NAME(s->fts_info),
-                           FTS_INFO_NAME(t->fts_info));
-                    exit(EXIT_FAILURE);
                 }
+            else {
+                printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
+                        source_path,
+                        FTS_INFO_NAME(s->fts_info),
+                        FTS_INFO_NAME(t->fts_info));
+                exit(EXIT_FAILURE);
             }
 
             // If `string_comparison` < 0, that means the file is in the source, and not the target
