@@ -27,7 +27,7 @@ void file_delete(char *file_path);
 void directory_copy(const char *source, const char *target);
 void directory_delete(char *file_path);
 
-void entry_copy(Arena *arena_scratch, FTSENT *source_entry, FTSENT *target_entry);
+void entry_copy(Arena *arena_scratch, FTSENT *source_entry, char *target_directory);
 void entry_delete(Arena *arena_scratch, FTSENT *entry);
 
 // Sync operations

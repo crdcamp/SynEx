@@ -97,33 +97,34 @@ void directory_delete(char *file_path) {
     fts_close(handle);
 }
 
-void entry_copy(Arena *arena_scratch, FTSENT *source_entry, FTSENT *target_entry) {
-    const char *source_path = file_path_concatenate(arena_scratch, source_entry->fts_path, source_entry->fts_name);
-    const char *target_path = file_path_concatenate(arena_scratch, target_entry->fts_path, source_entry->fts_name);
+void entry_copy(Arena *arena_scratch, FTSENT *source_entry, char *target_directory) {
+    char *source_path = file_path_concatenate(arena_scratch, source_entry->fts_path, source_entry->fts_name);
+    char *target_path = file_path_concatenate(arena_scratch, target_directory, source_entry->fts_name);
+
     // If source is a directory, copy the contents recursively
     if (source_entry->fts_info == FTS_D) {
-        if (copyfile(source_path, target_path, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW) != 0) {
-            printf("`directory_copy` error: %s\n", strerror(errno));
+        if (copyfile(source_path, target_path, NULL,
+                     COPYFILE_DATA | COPYFILE_STAT | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW) != 0) {
+            fprintf(stderr, "`directory_copy` error: %s -> %s: %s\n", source_path, target_path, strerror(errno));
             exit(EXIT_FAILURE);
         }
         return;
     }
-    // If source is a file , copy just the file or symlink
-    if ((source_entry->fts_info == FTS_F) ||
-        (source_entry->fts_info == FTS_SL)) {
-        if (copyfile(source_path, target_path, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_NOFOLLOW) != 0) {
-            printf("Error: %s\n", strerror(errno));
+    // If source is a file or symlink, copy just that entry
+    if (source_entry->fts_info == FTS_F ||
+        source_entry->fts_info == FTS_SL) {
+        if (copyfile(source_path, target_path, NULL,
+                     COPYFILE_DATA | COPYFILE_STAT | COPYFILE_NOFOLLOW) != 0) {
+            fprintf(stderr, "`file_copy` error: %s -> %s: %s\n", source_path, target_path, strerror(errno));
             exit(EXIT_FAILURE);
         }
         return;
     }
 
-    else {
-        printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
-                source_path,
-                FTS_INFO_NAME(source_entry->fts_info),
-                FTS_INFO_NAME(target_entry->fts_info));
-        exit(EXIT_FAILURE);
+    fprintf(stderr, "ERROR: UNHANDLED TYPE: %s (info=%s)\n",
+            source_path,
+            FTS_INFO_NAME(source_entry->fts_info));
+    exit(EXIT_FAILURE);
 }
 
 void entry_delete(Arena *arena_scratch, FTSENT *entry) {
@@ -133,43 +134,42 @@ void entry_delete(Arena *arena_scratch, FTSENT *entry) {
         char *paths[2] = {path, NULL};
         FTS *handle = fts_open(paths, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
         if (handle == NULL) {
-            printf("`directory_delete` error: %s\n", strerror(errno));
+            fprintf(stderr, "`directory_delete` error: %s: %s\n", path, strerror(errno));
             exit(EXIT_FAILURE);
         }
-
-        FTSENT *entry;
+        FTSENT *node;
         // Note: `fts_read` automatically recurses through the entire directory
-        while ((entry = fts_read(handle)) != NULL) {
-            // Skip directories to empty them before attempting to delete them,
-            // since `remove` only works on empty directories
-            // `fts_read` will recurse back to the empty directories and handle them
-            if (entry->fts_info == FTS_D) continue;
-            if (entry->fts_info == FTS_DNR || entry->fts_info == FTS_ERR || entry->fts_info == FTS_NS) {
-                fprintf(stderr, "directory_delete error: %s: %s\n", entry->fts_path, strerror(entry->fts_errno));
+        while ((node = fts_read(handle)) != NULL) {
+            // Skip directories on the way down (FTS_D). `fts_read` returns to each one
+            // after its contents are gone (FTS_DP), at which point `remove` works on it
+            if (node->fts_info == FTS_D) continue;
+            if (node->fts_info == FTS_DNR || node->fts_info == FTS_ERR || node->fts_info == FTS_NS) {
+                fprintf(stderr, "`directory_delete` error: %s: %s\n", node->fts_path, strerror(node->fts_errno));
                 exit(EXIT_FAILURE);
             }
-            if (remove(entry->fts_path) != 0) {
-                printf("`directory_delete` error: %s\n", strerror(errno));
+            if (remove(node->fts_path) != 0) {
+                fprintf(stderr, "`directory_delete` error: %s: %s\n", node->fts_path, strerror(errno));
                 exit(EXIT_FAILURE);
             }
         }
         fts_close(handle);
         return;
     }
-    // If it's a file, just delete the file
-    if ((entry->fts_info == FTS_F) ||
-        (entry->fts_info == FTS_SL)) {
+
+    // If it's a file or symlink, just delete it
+    if (entry->fts_info == FTS_F ||
+        entry->fts_info == FTS_SL) {
         if (remove(path) != 0) {
-            printf("`file_delete` error: %s\n", strerror(errno));
+            fprintf(stderr, "`file_delete` error: %s: %s\n", path, strerror(errno));
             exit(EXIT_FAILURE);
         }
         return;
     }
-    else {
-        printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
-                path,
-                FTS_INFO_NAME(entry->fts_info);
-        exit(EXIT_FAILURE);
+
+    fprintf(stderr, "ERROR: UNHANDLED TYPE: %s (info=%s)\n",
+            path,
+            FTS_INFO_NAME(entry->fts_info));
+    exit(EXIT_FAILURE);
 }
 
 // Skip Apple-specific files to avoid future compatability issues
