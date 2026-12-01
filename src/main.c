@@ -13,6 +13,7 @@ int main(void) {
     char *source = "TestDirs/Source";
     char *target = "TestDirs/Target";
     test_directories_sync(&arena_scratch, source, target);
+    // Some actual confirmation of matching directories should precede this
     printf("Directories successfully synced\n");
 
     return 0;

@@ -290,29 +290,28 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
 
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
-            // if (string_comparison > 0) {
-
-            // }
 
             // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
-
             }
 
 
-            ///// UNMATCHED FILE HANDLING /////
+            /////////////////////////////////////////////////////
+            ///// UNMATCHED FILE HANDLING AND ERROR HANDLING/////
+            /////////////////////////////////////////////////////
             // THIS COULD DEFINITELY BE SIMPLIFIED. Just gonna leave as is for now
+            // YOU ALSO NEED TO ADD HANDLING FOR DIRECTORY VS FILE DELETION
             else if (s_dir_pop && !t_dir_pop) {
                 printf("Source: %s\n", source_path);
                 printf("Target: %s\n", target_path);
                 printf("Are different types: %s and %s\n", FTS_INFO_NAME(s->fts_info), FTS_INFO_NAME(t->fts_info));
                 printf("Deleting target path: %s\n", target_path);
                 // Delete the target file
-                //directory_delete(target_path);
+                directory_delete(target_path);
                 // Overwrite the source file
                 target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
                 printf("Overwriting to: %s\n\n", target_path);
-                //directory_copy(source_path, target_path);
+                directory_copy(source_path, target_path);
                 // Move both pointers forward
                 s = s->fts_link;
                 t = t->fts_link;
@@ -323,7 +322,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 printf("Are different types: %s and %s\n", FTS_INFO_NAME(s->fts_info), FTS_INFO_NAME(t->fts_info));
                 printf("Deleting target path: %s\n", target_path);
                 // Delete the target file
-                file_delete(target_path);
+                directory_delete(target_path);
                 // Overwrite the source file
                 target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
                 printf("Overwriting to: %s\n\n", target_path);
@@ -338,7 +337,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 printf("Are different types: %s and %s\n", FTS_INFO_NAME(s->fts_info), FTS_INFO_NAME(t->fts_info));
                 printf("Deleting target path: %s\n", target_path);
                 // Delete the target file
-                file_delete(target_path);
+                directory_delete(target_path);
                 // Overwrite the source file
                 target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
                 printf("Overwriting to: %s\n\n", target_path);
@@ -347,7 +346,6 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 s = s->fts_link;
                 t = t->fts_link;
             }
-
             else {
                 printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
                         source_path,
