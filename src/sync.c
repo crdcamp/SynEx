@@ -290,6 +290,27 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
 
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
+            if (string_comparison < 0) {
+                // If they're both directories with data in them,
+                // call recursion
+                // move both pointers forward
+                if (s_dir_pop && t_dir_pop) {
+                    printf("Source: %s\nand\n", source_path);
+                    printf("Target: %s\n", target_path);
+
+                    printf("Are both directories and have the same name. Passing both file paths to next recursion\n\n");
+                    test_directories_sync(arena_scratch, source_path, target_path);
+                    s = s->fts_link;
+                    t = t->fts_link;
+                }
+
+                // If they're both regular files/symlinks
+                // and the source and target have the same last edit date
+                // call returnsion
+                // move both pointer forward
+                // Or if the source was edited more recently than the target, or the target was edited more recently than the source,
+                // overwrite the source to the target, regardless if the target was edited more recently
+            }
 
             // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
@@ -301,6 +322,8 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             /////////////////////////////////////////////////////
             // THIS COULD DEFINITELY BE SIMPLIFIED. Just gonna leave as is for now
             // YOU ALSO NEED TO ADD HANDLING FOR DIRECTORY VS FILE DELETION
+            // For now, you're just using `directory_delete()` instead of checking
+            // if the delete target is a file or directory
             else if (s_dir_pop && !t_dir_pop) {
                 printf("Source: %s\n", source_path);
                 printf("Target: %s\n", target_path);
