@@ -8,6 +8,7 @@
   - Source is... idk, maybe consider this a bit more carefully before just testing every case individually
 - [ ] Find a way to avoid redeclaring the apple files array every time `skip_apple_files()` is called (this should be easy - probably just an
 - [ ] Implement ternary operations where necessarry. Would make the code much more legible
+- [ ] Fix unmatched file type deletion: For now, you're just using `directory_delete()` instead of checking if the delete target is a file or directory
 - [ ] array defined in a header file or main).
 - [ ] Double check that all branches have an else condition for error handling
 - [ ] Check if `continue` implementation could save some additional processing
