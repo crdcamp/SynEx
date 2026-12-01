@@ -298,10 +298,11 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
 
-                    printf("Are both directories and have the same name. Passing both file paths to next recursion\n\n");
+                    printf("Are both directories and and the source file is not in the target directory. Overwriting\n\n");
+                    target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
+                    directory_copy(source_path, target_path);
                     test_directories_sync(arena_scratch, source_path, target_path);
                     s = s->fts_link;
-                    t = t->fts_link;
                 }
 
                 // If they're both regular files/symlinks
