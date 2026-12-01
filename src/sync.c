@@ -522,6 +522,20 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
         }
         // Otherwise, `s` and `t` are not NULL and we can use string comparisons
         else {
+            // There's gotta be a better way to do this file type checking
+            bool s_dir_pop = is_a_directory_populated(s);
+            bool t_dir_pop = is_a_directory_populated(t);
+            bool s_dir_empty = is_a_directory_empty(s);
+            bool t_dir_empty = is_a_directory_empty(t);
+            bool s_file = is_a_file(s);
+            bool t_file = is_a_file(t);
+            bool s_symlink = is_a_symlink(s);
+            bool t_symlink = is_a_symlink(t);
+
+            // This should probably be manually computed without the function,
+            // since you're just recalling all the prior functions with this one
+            bool different_types = different_file_types(s, t);
+
             int string_comparison = strcmp(s->fts_name, t->fts_name);
             char *source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
             char *target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
@@ -529,7 +543,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             // If both files have the same name...
             if (string_comparison == 0) {
                 // ... and both are directories with data in them...
-                if (is_a_directory_populated(s) && is_a_directory_populated(t)) {
+                if (s_dir_pop && t_dir_pop) {
                     // Skip to the next entry by moving both pointers forward and leave it to the next recursion
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
@@ -540,13 +554,13 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     t = t->fts_link;
                 }
                 // Otherwise, if both are regular files or both are symlinks
-                else if ((is_a_file(s) && is_a_file(t)) ||
-                         (is_a_symlink(s) && is_a_symlink(t))) {
+                else if ((s_file && t_file) ||
+                         (s_symlink && t_symlink)) {
                     // And the source and target have the same last edit date, skip over them. Nothing to do here
                     if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
                         printf("Source: %s\n", source_path);
                         printf("Target: %s\n", target_path);
-                        printf("Are both files and have the same edit time. Moving both pointers forward\n\n");
+                        printf("Are both files or symlinks and have the same edit time. Moving both pointers forward\n\n");
                         test_directories_sync(arena_scratch, source_path, target_path);
                         s = s->fts_link;
                         t = t->fts_link;
@@ -564,25 +578,25 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                             t = t->fts_link;
                     }
                 }
-                //if (string_comparison < 0)
 
-                // Handle unmatching file types
-                // This should likely be a function to make the code a bit more legible
-                // else if ((is_a_directory_populated(s) && !is_a_directory_populated(t)) {}
-                // else if (is_a_file(s) && !is_a_file(t)) {}
-                // else if (is_a_symlink(s) && !is_a_symlink(t)) {}
-                // else if (is_a_directory_empty(s) && !is_a_directory_empty(FTSENT *entry))) {}
+                // Otherwise, if they're different file types
+                else if (different_types) {
+                    // delete the target file
+                    if (t_dir_pop) {
+                        directory_delete(target_path);
+                    }
+                    if (!t_dir_pop) {
+                        file_delete(target_path);
+                    }
+                }
+
+
+
+                //if (string_comparison < 0)
 
                 // Otherwise, throw an error and terminate the function, since neither is a directory, file, or synmlink
                 // and the code isn't designed to handle files that are not that
                 }
-            else {
-                printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
-                        source_path,
-                        FTS_INFO_NAME(s->fts_info),
-                        FTS_INFO_NAME(t->fts_info));
-                exit(EXIT_FAILURE);
-            }
 
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
@@ -592,6 +606,14 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
 
             // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
+
+            else {
+                printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
+                        source_path,
+                        FTS_INFO_NAME(s->fts_info),
+                        FTS_INFO_NAME(t->fts_info));
+                exit(EXIT_FAILURE);
+            }
         }
     }
 
