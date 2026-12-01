@@ -300,8 +300,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             }
 
 
-            // Or this could just be called at the end
-            // Otherwise, if they're different file types
+            ///// UNMATCHED FILE HANDLING /////
             // THIS COULD DEFINITELY BE SIMPLIFIED. Just gonna leave as is for now
             else if (s_dir_pop && !t_dir_pop) {
                 printf("Source: %s\n", source_path);
