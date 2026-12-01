@@ -534,7 +534,13 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
 
             // This should probably be manually computed without the function,
             // since you're just recalling all the prior functions with this one
-            bool different_types = different_file_types(s, t);
+            bool different_types;
+            if ((s_dir_pop && !t_dir_pop) ||
+                (s_dir_empty && !t_dir_empty) ||
+                (s_file && !t_file) ||
+                (s_symlink && !t_symlink))
+                    different_types = true;
+            else different_types = false;
 
             int string_comparison = strcmp(s->fts_name, t->fts_name);
             char *source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
@@ -588,6 +594,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Have different file types. Deleting target and overwriting source\n\n");
                     t_dir_pop ? directory_delete(target_path) : file_delete(target_path);
 
+                    target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
                     // Overwrite the source into the target
                     s_dir_pop ? directory_copy(source_path, target_path) : file_copy(source_path, target_path);
                 }
