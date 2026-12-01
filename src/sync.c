@@ -330,12 +330,12 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Copy target path: %s\n\n", target_path);
                     file_copy(source_path, target_path);
                     s = s->fts_link;
+                    }
                 }
             }
 
             // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
-            }
 
 
             /////////////////////////////////////////////////////
@@ -391,6 +391,10 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 t = t->fts_link;
             }
             else {
+                source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
+                target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
+                printf("Source: %s\n", source_path);
+                printf("Target name: %s\n", target_path);
                 printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
                         source_path,
                         FTS_INFO_NAME(s->fts_info),
