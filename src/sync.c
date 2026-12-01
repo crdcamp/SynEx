@@ -582,12 +582,14 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 // Otherwise, if they're different file types
                 else if (different_types) {
                     // delete the target file
-                    if (t_dir_pop) {
-                        directory_delete(target_path);
-                    }
-                    if (!t_dir_pop) {
-                        file_delete(target_path);
-                    }
+                    // If it's a populated directory, use directory delete. Else, use file_delete
+                    printf("Source: %s\n", source_path);
+                    printf("Target: %s\n", target_path);
+                    printf("Have different file types. Deleting target and overwriting source\n\n");
+                    t_dir_pop ? directory_delete(target_path) : file_delete(target_path);
+
+                    // Overwrite the source into the target
+                    s_dir_pop ? directory_copy(source_path, target_path) : file_copy(source_path, target_path);
                 }
 
 
