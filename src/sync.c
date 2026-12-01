@@ -97,33 +97,28 @@ void directory_delete(char *file_path) {
     fts_close(handle);
 }
 
-static int is_junk(const char *name) {
-    return strcmp(name, ".DS_Store") == 0 ||
-           strcmp(name, ".Spotlight-V100") == 0 ||
-           strcmp(name, ".fseventsd") == 0 ||
-           strcmp(name, ".Trashes") == 0 ||
-           strncmp(name, "._", 2) == 0;
-}
-void purge_junk(char *root) {
-    char *paths[2] = {root, NULL};
-    FTS *handle = fts_open(paths, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
-    if (handle == NULL) {
-        perror("purge_junk: fts_open");
-        exit(EXIT_FAILURE);
+void entry_copy(Arena *arena_scratch, FTSENT *source_entry, FTSENT *target_entry) {
+    char *source_path = file_path_concatenate(arena_scratch, source_entry->fts_path, source_entry->fts_name);
+    char *target_path = file_path_concatenate(arena_scratch, target_entry->fts_path, source_entry->fts_name);
+    // If source is a directory, copy the contents recursively
+    if (source_entry->fts_info == FTS_D) {
+        if (copyfile(source_path, target_path, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW) != 0) {
+            printf("`directory_copy` error: %s\n", strerror(errno));
+            exit(EXIT_FAILURE);
+        }
+        return;
     }
-    FTSENT *entry;
-    while ((entry = fts_read(handle)) != NULL) {
-        if (entry->fts_level == 0 || !is_junk(entry->fts_name)) continue;
-
-        if (entry->fts_info == FTS_D) {
-            fts_set(handle, entry, FTS_SKIP);   // don`t descend, we`re deleting it
-            directory_delete(entry->fts_path);
-        } else if (entry->fts_info != FTS_DP) {
-            file_delete(entry->fts_path);
+    // If source is a file , copy just the file or symlink
+    if ((source_entry->fts_info == FTS_F) ||
+        (source_entry->fts_info == FTS_SL)) {
+        if (copyfile(source_path, target_path, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_NOFOLLOW) != 0) {
+            printf("Error: %s\n", strerror(errno));
+            exit(EXIT_FAILURE);
         }
     }
-    fts_close(handle);
 }
+
+void entry_delete(char *file_path);
 
 // Skip Apple-specific files to avoid future compatability issues
 FTSENT *skip_apple_files(FTSENT *entry) {
@@ -193,9 +188,6 @@ void directories_sync(Arena *arena_scratch, char *source, char *target) {
     size_t checkpoint = arena_checkpoint(arena_scratch); // Checkpoint for resetting arena between recursions
     printf("Syncing source directory `%s` with target directory `%s`\n", source, target);
 
-    // Delete unneeded Apple files
-    purge_junk(source);
-    purge_junk(target);
     // Open the source and target directories while sorting them `by_name`
     // TODO: Need more verbose error handling and messaging here
     char *source_fts[2] = {source, NULL};
@@ -532,8 +524,6 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             bool s_symlink = is_a_symlink(s);
             bool t_symlink = is_a_symlink(t);
 
-            // This should probably be manually computed without the function,
-            // since you're just recalling all the prior functions with this one
             bool different_types;
             if ((s_dir_pop && !t_dir_pop) ||
                 (s_dir_empty && !t_dir_empty) ||
@@ -584,27 +574,25 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                             t = t->fts_link;
                     }
                 }
-
                 // Otherwise, if they're different file types
                 else if (different_types) {
-                    // delete the target file
-                    // If it's a populated directory, use directory delete. Else, use file_delete
+                    bool s_is_dir = s_dir_pop || s_dir_empty;
+                    bool t_is_dir = t_dir_pop || t_dir_empty;
+
                     printf("Source: %s\n", source_path);
                     printf("Target: %s\n", target_path);
                     printf("Have different file types. Deleting target and overwriting source\n\n");
-                    t_dir_pop ? directory_delete(target_path) : file_delete(target_path);
 
-                    target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
-                    // Overwrite the source into the target
-                    s_dir_pop ? directory_copy(source_path, target_path) : file_copy(source_path, target_path);
-                }
+                    // Delete the target. Directories (populated or empty) need directory_delete
+                    if (t_is_dir) directory_delete(target_path);
+                    else          file_delete(target_path);
 
+                    // Same name on both sides, so target_path is already the destination
+                    if (s_is_dir) directory_copy(source_path, target_path);
+                    else          file_copy(source_path, target_path);
 
-
-                //if (string_comparison < 0)
-
-                // Otherwise, throw an error and terminate the function, since neither is a directory, file, or synmlink
-                // and the code isn't designed to handle files that are not that
+                    s = s->fts_link;
+                    t = t->fts_link;
                 }
 
             // If `string_comparison` < 0, that means the file is in the source, and not the target
@@ -616,6 +604,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
 
+        }
             else {
                 printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
                         source_path,
