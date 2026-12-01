@@ -264,7 +264,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     t = t->fts_link;
                 }
                 // Otherwise, if both are regular files or both are symlinks
-                else if (t_file_or_symlink && s_file_or_symlink) {
+                else if (s_file_or_symlink && t_file_or_symlink) {
                     // And the source and target have the same last edit date, skip over them. Nothing to do here
                     if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
                         printf("Source: %s\n", source_path);
@@ -308,8 +308,29 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 // and the source and target have the same last edit date
                 // call returnsion
                 // move both pointer forward
-                // Or if the source was edited more recently than the target, or the target was edited more recently than the source,
-                // overwrite the source to the target, regardless if the target was edited more recently
+                else if (s_file_or_symlink && t_file_or_symlink) {
+                    if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
+                        printf("Source: %s\n", source_path);
+                        printf("Target: %s\n", target_path);
+                        printf("Are both files or symlinks and have the same edit time. Moving both pointers forward\n\n");
+                        test_directories_sync(arena_scratch, source_path, target_path);
+                        s = s->fts_link;
+                        t = t->fts_link;
+                    }
+                    else {
+                        target_path = file_path_concatenate(arena_scratch, s->fts_path, t->fts_name);
+                        printf("Copy target path: %s\n\n", target_path);
+                        file_copy(source_path, target_path);
+                        s = s->fts_link;
+                    }
+                }
+                else if (s_dir_empty && t_dir_empty) {
+                    printf("Empty directory found that's in the source and not the target\n");
+                    target_path = file_path_concatenate(arena_scratch, s->fts_path, t->fts_name);
+                    printf("Copy target path: %s\n\n", target_path);
+                    file_copy(source_path, target_path);
+                    s = s->fts_link;
+                }
             }
 
             // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
