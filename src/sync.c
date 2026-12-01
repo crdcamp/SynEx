@@ -98,8 +98,8 @@ void directory_delete(char *file_path) {
 }
 
 void entry_copy(Arena *arena_scratch, FTSENT *source_entry, FTSENT *target_entry) {
-    char *source_path = file_path_concatenate(arena_scratch, source_entry->fts_path, source_entry->fts_name);
-    char *target_path = file_path_concatenate(arena_scratch, target_entry->fts_path, source_entry->fts_name);
+    const char *source_path = file_path_concatenate(arena_scratch, source_entry->fts_path, source_entry->fts_name);
+    const char *target_path = file_path_concatenate(arena_scratch, target_entry->fts_path, source_entry->fts_name);
     // If source is a directory, copy the contents recursively
     if (source_entry->fts_info == FTS_D) {
         if (copyfile(source_path, target_path, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW) != 0) {
@@ -115,10 +115,62 @@ void entry_copy(Arena *arena_scratch, FTSENT *source_entry, FTSENT *target_entry
             printf("Error: %s\n", strerror(errno));
             exit(EXIT_FAILURE);
         }
+        return;
     }
+
+    else {
+        printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
+                source_path,
+                FTS_INFO_NAME(source_entry->fts_info),
+                FTS_INFO_NAME(target_entry->fts_info));
+        exit(EXIT_FAILURE);
 }
 
-void entry_delete(char *file_path);
+void entry_delete(Arena *arena_scratch, FTSENT *entry) {
+    char *path = file_path_concatenate(arena_scratch, entry->fts_path, entry->fts_name);
+    // If it's a directory, delete recursively
+    if (entry->fts_info == FTS_D) {
+        char *paths[2] = {path, NULL};
+        FTS *handle = fts_open(paths, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
+        if (handle == NULL) {
+            printf("`directory_delete` error: %s\n", strerror(errno));
+            exit(EXIT_FAILURE);
+        }
+
+        FTSENT *entry;
+        // Note: `fts_read` automatically recurses through the entire directory
+        while ((entry = fts_read(handle)) != NULL) {
+            // Skip directories to empty them before attempting to delete them,
+            // since `remove` only works on empty directories
+            // `fts_read` will recurse back to the empty directories and handle them
+            if (entry->fts_info == FTS_D) continue;
+            if (entry->fts_info == FTS_DNR || entry->fts_info == FTS_ERR || entry->fts_info == FTS_NS) {
+                fprintf(stderr, "directory_delete error: %s: %s\n", entry->fts_path, strerror(entry->fts_errno));
+                exit(EXIT_FAILURE);
+            }
+            if (remove(entry->fts_path) != 0) {
+                printf("`directory_delete` error: %s\n", strerror(errno));
+                exit(EXIT_FAILURE);
+            }
+        }
+        fts_close(handle);
+        return;
+    }
+    // If it's a file, just delete the file
+    if ((entry->fts_info == FTS_F) ||
+        (entry->fts_info == FTS_SL)) {
+        if (remove(path) != 0) {
+            printf("`file_delete` error: %s\n", strerror(errno));
+            exit(EXIT_FAILURE);
+        }
+        return;
+    }
+    else {
+        printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
+                path,
+                FTS_INFO_NAME(entry->fts_info);
+        exit(EXIT_FAILURE);
+}
 
 // Skip Apple-specific files to avoid future compatability issues
 FTSENT *skip_apple_files(FTSENT *entry) {
