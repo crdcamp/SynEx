@@ -263,6 +263,8 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Target: %s\n", target_path);
 
                     printf("Are both directories and have the same name. Recursing into both\n\n");
+                    // We only want to recurse into directories that have matching names
+                    // Otherwise... it wouldn't make any sense to recurse!
                     test_directories_sync(arena_scratch, source_path, target_path);
                     s = s->fts_link;
                     t = t->fts_link;
