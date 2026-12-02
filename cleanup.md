@@ -9,6 +9,9 @@
 - [ ] Double check that all branches have an else condition for error handling
 - [ ] Double check that `continue` is in every spot it needs to be
 - [ ] Convert the `string_comparison > 0` and `string_comparison < 0` operations into a function.
+- [ ] There are also likely performance improvements to be found by checking next entries in the current directory to find out if they already exist. Currently, you're likely deleting entries in the target that might already exist in the source. I'm almost certain Claude was wrong on that one.
+- [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
+- [ ] Thoroughly test this with your external drive.
 
 # AI Review Recommendations
 **A bad source path wipes the target**:
@@ -28,7 +31,7 @@ Consequences:
 - If `cmp > 0` and the types differ (target-only directory, next source entry is a file), no inner branch matches, the chain is skipped, nothing advances, and the loop spins forever allocating arena strings.
 - If `cmp < 0` and the types differ, the "different types" handler fires for two entries with different names.
 
-The deeper mistake is requiring s and t to be the same type in the < and > branches. When the names differ, the two entries are unrelated. < means copy s based on s's type alone. > means delete t based on t's type alone. Type mismatch only matters when names are equal.
+**THIS IS THE MOST IMPORTANT ISSUE:** The deeper mistake is requiring s and t to be the same type in the < and > branches. When the names differ, the two entries are unrelated. < means copy s based on s's type alone. > means delete t based on t's type alone. Type mismatch only matters when names are equal.
 
 **st_size doesn't tell you whether a directory is empty.**
 
@@ -39,3 +42,5 @@ The deeper mistake is requiring s and t to be the same type in the < and > branc
 # FINAL REQUIREMENT
 
 Adjust the code to intake multiple source directories. This would likely require some rewriting to ensure other directory rewrites are not deleting things that shouldn't be deleted.
+
+Once that's complete, delete all print statements.
