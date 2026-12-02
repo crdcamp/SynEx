@@ -1,19 +1,19 @@
-- [ ] Implement symlink handling
-- [ ] Add better error handling for file type checking
-- [ ] Implement what happens if:
-  - Source if a file and target is directory
-  - Target is a file and source is a directory
-  - Source is a file and target is a symlink
-  - Source is a symlink and target is a file
-  - Source is... idk, maybe consider this a bit more carefully before just testing every case individually
-- [ ] Find a way to avoid redeclaring the apple files array every time `skip_apple_files()` is called (this should be easy - probably just an
+- [ ] Find a way to avoid redeclaring the apple files array every time `skip_apple_files()` is called (this should be easy - probably just an array declaration in main or, better yet, in one of the header files.
 - [ ] Implement ternary operations where necessarry. Would make the code much more legible
 - [ ] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and >.
 - [ ] I do not believe it's necesarry to make all of these recursive calls. It should likely just be one call at the end.
 - [ ] Fix unmatched file type deletion: For now, you're just using `directory_delete()` instead of checking if the delete target is a file or directory
+- [ ] Add better error handling for file type checking
 - [ ] array defined in a header file or main).
 - [ ] Double check that all branches have an else condition for error handling
 - [ ] Check if `continue` implementation could save some additional processing
 - [ ] Make file handling (fts_open and fts_close calls) more efficient if needed. Test its placement in each branch
 - [ ] Determine if an arena rewind would be preferred to the arena reset (likely not)
+- [x] Implement what happens if:
+  - Source if a file and target is directory
+  - Target is a file and source is a directory
+  - Source is a file and target is a symlink
+  - Source is a symlink and target is a file
+  - Source is... idk, maybe consider this a bit more carefully before just testing every case individually
+- [x] Implement symlink handling
 - [x] Implement empty directory handling: An empty source directory not found in the target should be copied over, an empty target directory not found in the source should be deleted.
