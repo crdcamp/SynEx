@@ -142,7 +142,7 @@ bool is_a_file_or_symlink(FTSENT *entry) {
 ///////////////////////////
 ///// REWRITE SECTION /////
 ///////////////////////////
-void test_directories_sync(Arena *arena_scratch, char *source_directory, char *target_directory) {
+void directories_sync(Arena *arena_scratch, char *source_directory, char *target_directory) {
     // TODO: When this function is fully functional, change this to "Sync complete"
     if (source_directory == NULL || target_directory == NULL) {
         if (source_directory == NULL) {
@@ -261,7 +261,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Are both directories and have the same name. Recursing into both\n\n");
                     // We only want to recurse into directories that have matching names
                     // Otherwise... it wouldn't make any sense to recurse!
-                    test_directories_sync(arena_scratch, source_path, target_path);
+                    directories_sync(arena_scratch, source_path, target_path);
                     s = s->fts_link;
                     t = t->fts_link;
                     continue;
