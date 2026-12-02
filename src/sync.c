@@ -294,13 +294,16 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                             continue;
                     }
                 }
+            }
 
 
             // START THIS OVER FROM THE TOP AND COMMENT EACH INSTANCE YOU NEED TO HANDLE
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
             if (string_comparison < 0) {
+                printf("Not implemented\n");
                 // YOU DO NOT NEED TO WORRY ABOUT EDIT TIMES HERE
+
                 // If they're both populated directories:
                 // copy the source to the target
                 // Move only source pointer
@@ -314,49 +317,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 // If they're both unpopulated directories
                 // copy the source to the target
                 // Move only the source pointer
-                // continue
-
-                if (s_dir_pop && t_dir_pop) {
-                    printf("Source: %s\nand\n", source_path);
-                    printf("Target: %s\n", target_path);
-
-                    printf("Are both directories and and the source file is not in the target directory. Copying over...\n\n");
-                    //directory_copy(source_path, target_path);
-                    s = s->fts_link;
-                    continue;
-                }
-
-                // If they're both regular files/symlinks
-                // and the source and target have the same last edit date
-                // call returnsion
-                // move both pointer forward
-                else if (s_file_or_symlink && t_file_or_symlink) {
-                    if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
-                        printf("Source: %s\n", source_path);
-                        printf("Target: %s\n", target_path);
-                        printf("Are both files or symlinks and have the same edit time. Moving both pointers forward\n\n");
-                        s = s->fts_link;
-                        t = t->fts_link;
-                        continue;
-                    }
-                    // Otherwise, copy the source over to the target
-                    else {
-                        target_path = file_path_concatenate(arena_scratch, s->fts_path, t->fts_name);
-                        printf("Copy target path: %s\n\n", target_path);
-                        //file_copy(source_path, target_path_copy);
-                        s = s->fts_link;
-                        continue;
-                    }
-                }
-                else if (s_dir_empty && t_dir_empty) {
-                    printf("Empty directory found that's in the source and not the target\n");
-                    target_path = file_path_concatenate(arena_scratch, s->fts_path, t->fts_name);
-                    printf("Copy target path: %s\n\n", target_path);
-                    //file_copy(source_path, target_path);
-                    s = s->fts_link;
-                    continue;
-                    }
-                }
+                // continueq
             }
 
             // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
