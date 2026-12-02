@@ -249,6 +249,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             int string_comparison = strcmp(s->fts_name, t->fts_name);
             char *source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
             char *target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
+            char *target_path_copy = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
 
             // If both files have the same name...
             if (string_comparison == 0) {
@@ -259,7 +260,6 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Target: %s\n", target_path);
 
                     printf("Are both directories and have the same name. Passing both file paths to next recursion\n\n");
-                    test_directories_sync(arena_scratch, source_path, target_path);
                     s = s->fts_link;
                     t = t->fts_link;
                 }
@@ -281,27 +281,25 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                             printf("Source: %s\n", source_path);
                             printf("Target: %s\n", target_path);
                             printf("Are both files and one was edited more recently than the other. Overwriting source to target\n\n");
-                            //file_copy(source_path, target_path);
+                            //file_copy(source_path, target_path_copy);
                             test_directories_sync(arena_scratch, source_path, target_path);
                             s = s->fts_link;
                             t = t->fts_link;
                     }
                 }
 
+
+            // START THIS OVER FROM THE TOP AND COMMENT EACH INSTANCE YOU NEED TO HANDLE
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
             if (string_comparison < 0) {
-                // If they're both directories with data in them,
-                // call recursion
-                // move both pointers forward
                 if (s_dir_pop && t_dir_pop) {
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
 
-                    printf("Are both directories and and the source file is not in the target directory. Overwriting\n\n");
-                    target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
+                    printf("Are both directories and and the source file is not in the target directory. Copying over...\n\n");
                     directory_copy(source_path, target_path);
-                    test_directories_sync(arena_scratch, source_path, target_path);
+                    test_directories_sync(arena_scratch, source_path, target_path_copy);
                     s = s->fts_link;
                 }
 
@@ -318,10 +316,11 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                         s = s->fts_link;
                         t = t->fts_link;
                     }
+                    // Otherwise, copy the source over to the target
                     else {
                         target_path = file_path_concatenate(arena_scratch, s->fts_path, t->fts_name);
                         printf("Copy target path: %s\n\n", target_path);
-                        file_copy(source_path, target_path);
+                        file_copy(source_path, target_path_copy);
                         s = s->fts_link;
                     }
                 }
