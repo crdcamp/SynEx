@@ -3,6 +3,7 @@
 - [ ] Cleanup `char *` declarations used with `file_path_concatenate`. You're redeclaring and reusing a bunch of variables that already exist. Could be narrowed down to just a few declarations instead.
 - [ ] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different.
 - [ ] Test if `file_copy()` actually works for empty directories.
+- [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
 - [ ] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
 - [ ] Implement ternary operations where applicable. Would make the code a lot easier to read.
 - [ ] Double check that all branches have an else condition for error handling
@@ -34,3 +35,7 @@ The deeper mistake is requiring s and t to be the same type in the < and > branc
 **Lines 165-173. fts_close(NULL) is a crash, and if the target open fails, source_handle leaks. Per #1, those NULL checks also protect almost nothing.**
 
 **fts_path on children. In BSD fts it points at the handle's shared path buffer, which holds the directory path only because you never call fts_read again. It works by accident. Use source_directory / target_directory, as you already do on line 191.**
+
+# FINAL REQUIREMENT
+
+Adjust the code to intake multiple source directories. This would likely require some rewriting to ensure other directory rewrites are not deleting things that shouldn't be deleted.
