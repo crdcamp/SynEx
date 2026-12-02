@@ -154,10 +154,6 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
         return;
     }
 
-    // Rewind to this point on exit instead of resetting to 0. A reset to 0 in a child call
-    // would clobber the parent's `source_directory`/`target_directory` strings, which live in this arena
-    size_t arena_mark = arena_scratch->current_offset;
-
     char *source_directory_fts[] = {source_directory, NULL};
     char *target_directory_fts[] = {target_directory, NULL};
 
@@ -192,7 +188,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 if (is_a_directory_populated(s)) {
                     printf("Source copy path:    %s\n", source_path_copy);
                     printf("Target copy path:    %s\n\n", target_path_copy);
-                    directory_copy(source_directory, target_directory);
+                    directory_copy(source_path_copy, target_path_copy);
                 }
                 else if (is_a_file_or_symlink(s)) {
                     printf("Copying source file: %s\n", source_path_copy);
@@ -350,7 +346,6 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             // So, we delete the target file and advance only `t`
             if (string_comparison > 0) {
                 char *target_path_delete = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
-                printf("Not implemented\n");
                 if (s_dir_pop && t_dir_pop) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
@@ -384,7 +379,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             // YOU ALSO NEED TO ADD HANDLING FOR DIRECTORY VS FILE DELETION
             // For now, you're just using `directory_delete()` instead of checking
             // if the delete target is a file or directory
-            else if (s_dir_pop && !t_dir_pop) {
+            if (s_dir_pop && !t_dir_pop) {
                 printf("Source: %s\n", source_path);
                 printf("Target: %s\n", target_path);
                 printf("Are different types: %s and %s\n", FTS_INFO_NAME(s->fts_info), FTS_INFO_NAME(t->fts_info));
@@ -451,5 +446,5 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
     fts_close(target_handle);
 
     // Free everything this call allocated, and nothing belonging to the caller
-    arena_scratch->current_offset = arena_mark;
+    arena_scratch->current_offset = 0;
 }
