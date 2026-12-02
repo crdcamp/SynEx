@@ -154,6 +154,10 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
         return;
     }
 
+    // Rewind to this point on exit instead of resetting to 0. A reset to 0 in a child call
+    // would clobber the parent's `source_directory`/`target_directory` strings, which live in this arena
+    size_t arena_mark = arena_scratch->current_offset;
+
     char *source_directory_fts[] = {source_directory, NULL};
     char *target_directory_fts[] = {target_directory, NULL};
 
@@ -181,15 +185,14 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
         // So, we copy the remaining files in the current source directory to the target directory, and advance only `s`
         if (t == NULL) {
             while (s != NULL) {
-                // Add null check here
                 s = skip_apple_files(s);
+                if (s == NULL) break;
                 char *source_path_copy = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
                 char *target_path_copy = file_path_concatenate(arena_scratch, target_directory, s->fts_name);
                 if (is_a_directory_populated(s)) {
                     printf("Source copy path:    %s\n", source_path_copy);
                     printf("Target copy path:    %s\n\n", target_path_copy);
                     //directory_copy(source_directory, target_directory);
-                    test_directories_sync(arena_scratch, source_path_copy, target_path_copy);
                 }
                 else if (is_a_file_or_symlink(s)) {
                     printf("Copying source file: %s\n", source_path_copy);
@@ -212,6 +215,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
         if (s == NULL) {
             while (t != NULL) {
                 t = skip_apple_files(t);
+                if (t == NULL) break;
                 char *source_path_delete = file_path_concatenate(arena_scratch, source_directory, t->fts_name);
                 char *target_path_delete = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
                 printf("Source delete path:        %s\n", source_path_delete);
@@ -219,7 +223,6 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 if (is_a_directory_populated(t)) {
                 printf("Deleting target directory: %s\n\n", target_path_delete);
                     //directory_delete(target_path_delete);
-                    test_directories_sync(arena_scratch, source_path_delete, target_path_delete);
                 }
                 else if (is_a_file_or_symlink(t)) {
                     printf("Deleting target file:      %s\n\n", target_path_delete);
@@ -259,9 +262,11 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
 
-                    printf("Are both directories and have the same name. Passing both file paths to next recursion\n\n");
+                    printf("Are both directories and have the same name. Recursing into both\n\n");
+                    test_directories_sync(arena_scratch, source_path, target_path);
                     s = s->fts_link;
                     t = t->fts_link;
+                    continue;
                 }
                 // Otherwise, if both are regular files or both are symlinks
                 else if (s_file_or_symlink && t_file_or_symlink) {
@@ -270,9 +275,9 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                         printf("Source: %s\n", source_path);
                         printf("Target: %s\n", target_path);
                         printf("Are both files or symlinks and have the same edit time. Moving both pointers forward\n\n");
-                        test_directories_sync(arena_scratch, source_path, target_path);
                         s = s->fts_link;
                         t = t->fts_link;
+                        continue;
                     }
                     // Otherwise, if the source was edited more recently than the target, or the target was edited more recently than the source,
                     // overwrite the source to the target, regardless if the target was edited more recently
@@ -282,9 +287,9 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                             printf("Target: %s\n", target_path);
                             printf("Are both files and one was edited more recently than the other. Overwriting source to target\n\n");
                             //file_copy(source_path, target_path_copy);
-                            test_directories_sync(arena_scratch, source_path, target_path);
                             s = s->fts_link;
                             t = t->fts_link;
+                            continue;
                     }
                 }
 
@@ -299,8 +304,8 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
 
                     printf("Are both directories and and the source file is not in the target directory. Copying over...\n\n");
                     directory_copy(source_path, target_path);
-                    test_directories_sync(arena_scratch, source_path, target_path_copy);
                     s = s->fts_link;
+                    continue;
                 }
 
                 // If they're both regular files/symlinks
@@ -312,9 +317,9 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                         printf("Source: %s\n", source_path);
                         printf("Target: %s\n", target_path);
                         printf("Are both files or symlinks and have the same edit time. Moving both pointers forward\n\n");
-                        test_directories_sync(arena_scratch, source_path, target_path);
                         s = s->fts_link;
                         t = t->fts_link;
+                        continue;
                     }
                     // Otherwise, copy the source over to the target
                     else {
@@ -322,6 +327,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                         printf("Copy target path: %s\n\n", target_path);
                         file_copy(source_path, target_path_copy);
                         s = s->fts_link;
+                        continue;
                     }
                 }
                 else if (s_dir_empty && t_dir_empty) {
@@ -330,6 +336,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Copy target path: %s\n\n", target_path);
                     file_copy(source_path, target_path);
                     s = s->fts_link;
+                    continue;
                     }
                 }
             }
@@ -359,6 +366,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 // Move both pointers forward
                 s = s->fts_link;
                 t = t->fts_link;
+                continue;
             }
             else if (s_file_or_symlink && !t_file_or_symlink) {
                 printf("Source: %s\n", source_path);
@@ -374,6 +382,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 // Move both pointers forward
                 s = s->fts_link;
                 t = t->fts_link;
+                continue;
             }
             else if (s_dir_empty && !t_dir_empty) {
                 printf("Source: %s\n", source_path);
@@ -389,6 +398,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                 // Move both pointers forward
                 s = s->fts_link;
                 t = t->fts_link;
+                continue;
             }
             else {
                 source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
@@ -408,12 +418,6 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
     fts_close(source_handle);
     fts_close(target_handle);
 
-    // printf("Arena before reset: ");
-    // arena_print_info(arena_scratch);
-
-    arena_scratch->current_offset = 0;
-
-    // printf("Arena after reset: ");
-    // arena_print_info(arena_scratch);
-    //printf("\n\n");
+    // Free everything this call allocated, and nothing belonging to the caller
+    arena_scratch->current_offset = arena_mark;
 }
