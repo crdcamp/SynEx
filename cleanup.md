@@ -10,6 +10,7 @@
 - [ ] Double check that `continue` is in every spot it needs to be
 - [ ] Convert the `string_comparison > 0` and `string_comparison < 0` operations into a function.
 - [ ] There are also likely performance improvements to be found by checking next entries in the current directory to find out if they already exist. Currently, you're likely deleting entries in the target that might already exist in the source. I'm almost certain Claude was wrong on that one.
+- [ ] Convert file type declaration into a single string and use switch statements based on file type instead of if/else.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
 - [ ] Thoroughly test this with your external drive.
 
