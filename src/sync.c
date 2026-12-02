@@ -301,28 +301,81 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
             if (string_comparison < 0) {
+                // Don't forget to figure out how to narrow down these file path into
+                // single definitions, rather than separate ones for each logical branch
+                char *source_path_copy = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
+                char *target_path_copy = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
                 printf("Not implemented\n");
-                // YOU DO NOT NEED TO WORRY ABOUT EDIT TIMES HERE
-
                 // If they're both populated directories:
                 // copy the source to the target
                 // Move only source pointer
                 // continue
+                if (s_dir_pop && t_dir_pop) {
+                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    printf("Are both populated directories. The source file is not in the target directory. Copying source to target\n\n");
+                    directory_copy(source_path_copy, target_path_copy);
+                    s = s->fts_link;
+                    continue;
+                }
 
                 // If they're both regular files/symlinks:
                 // copy the source to the target
                 // Move only the source pointer
                 // continue
+                else if (s_file_or_symlink && t_file_or_symlink) {
+                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    printf("Are both files or symlinks. The source file is not in the target directory. Copying source to target\n\n");
+                    file_copy(source_path_copy, target_path_copy);
+                    s = s->fts_link;
+                    continue;
+                }
 
                 // If they're both unpopulated directories
                 // copy the source to the target
                 // Move only the source pointer
-                // continueq
+                // continue
+                else if (s_dir_empty && t_dir_empty) {
+                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    printf("Are both empty directories. The source file is not in the target directory. Copying source to target\n\n");
+                    file_copy(source_path_copy, target_path_copy);
+                    s = s->fts_link;
+                    continue;
+                }
             }
 
             // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
-
+            if (string_comparison > 0) {
+                char *target_path_delete = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
+                printf("Not implemented\n");
+                if (s_dir_pop && t_dir_pop) {
+                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    printf("Are both populated directories. The target file is not in the source directory. Deleting target\n\n");
+                    directory_delete(target_path_delete)
+                    t = t->fts_link;
+                    continue;
+                }
+                else if (s_file_or_symlink && t_file_or_symlink) {
+                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    printf("Are both files or symlinks. The target file is not in the source directory. Deleting target\n\n");
+                    file_delete(target_path_delete);
+                    t = t->fts_link;
+                    continue;
+                }
+                else if (s_dir_empty && t_dir_empty) {
+                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    printf("Are both empty directories. The target file is not in the source directory. Deleting target\n\n");
+                    file_delete(target_path_delete);
+                    t = t->fts_link;
+                    continue;
+                }
+            }
 
             /////////////////////////////////////////////////////
             ///// UNMATCHED FILE HANDLING AND ERROR HANDLING/////
