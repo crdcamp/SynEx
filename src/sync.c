@@ -300,12 +300,28 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
             if (string_comparison < 0) {
+                // YOU DO NOT NEED TO WORRY ABOUT EDIT TIMES HERE
+                // If they're both populated directories:
+                // copy the source to the target
+                // Move only source pointer
+                // continue
+
+                // If they're both regular files/symlinks:
+                // copy the source to the target
+                // Move only the source pointer
+                // continue
+
+                // If they're both unpopulated directories
+                // copy the source to the target
+                // Move only the source pointer
+                // continue
+
                 if (s_dir_pop && t_dir_pop) {
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
 
                     printf("Are both directories and and the source file is not in the target directory. Copying over...\n\n");
-                    directory_copy(source_path, target_path);
+                    //directory_copy(source_path, target_path);
                     s = s->fts_link;
                     continue;
                 }
@@ -327,7 +343,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     else {
                         target_path = file_path_concatenate(arena_scratch, s->fts_path, t->fts_name);
                         printf("Copy target path: %s\n\n", target_path);
-                        file_copy(source_path, target_path_copy);
+                        //file_copy(source_path, target_path_copy);
                         s = s->fts_link;
                         continue;
                     }
@@ -336,7 +352,7 @@ void test_directories_sync(Arena *arena_scratch, char *source_directory, char *t
                     printf("Empty directory found that's in the source and not the target\n");
                     target_path = file_path_concatenate(arena_scratch, s->fts_path, t->fts_name);
                     printf("Copy target path: %s\n\n", target_path);
-                    file_copy(source_path, target_path);
+                    //file_copy(source_path, target_path);
                     s = s->fts_link;
                     continue;
                     }
