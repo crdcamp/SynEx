@@ -1,7 +1,8 @@
 # Cleanup
+- [ ] **THIS IS THE MOST IMPORTANT ISSUE:** The deeper mistake is requiring s and t to be the same type in the < and > branches. When the names differ, the two entries are unrelated. < means copy s based on s's type alone. > means delete t based on t's type alone. Type mismatch only matters when names are equal.
 - [ ] Fix unmatched file type deletion: For now, you're just using `directory_delete()` instead of checking if the delete target is a file or directory
 - [ ] Cleanup `char *` declarations used with `file_path_concatenate`. You're redeclaring and reusing a bunch of variables that already exist. Could be narrowed down to just a few declarations instead.
-- [ ] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different.
+- [ ] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different. Might want to use the `?` syntax for this actually.
 - [ ] Test if `file_copy()` actually works for empty directories.
 - [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
 - [ ] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
@@ -31,8 +32,6 @@ Consequences:
 
 - If `cmp > 0` and the types differ (target-only directory, next source entry is a file), no inner branch matches, the chain is skipped, nothing advances, and the loop spins forever allocating arena strings.
 - If `cmp < 0` and the types differ, the "different types" handler fires for two entries with different names.
-
-**THIS IS THE MOST IMPORTANT ISSUE:** The deeper mistake is requiring s and t to be the same type in the < and > branches. When the names differ, the two entries are unrelated. < means copy s based on s's type alone. > means delete t based on t's type alone. Type mismatch only matters when names are equal.
 
 **st_size doesn't tell you whether a directory is empty.**
 
