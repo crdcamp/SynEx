@@ -141,7 +141,7 @@ char *file_type(FTSENT *entry) {
     char *result;
     if (entry != NULL) {
         if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size > 0)) result = "dir_pop";
-        else if ((entry != NULL) && entry->fts_info == FTS_SL) result = "file_or_sl";
+        else if ((entry->fts_info == FTS_SL) || (entry->fts_info == FTS_F)) result = "file_or_sl";
         else if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size == 0)) result = "dir_empty";
     }
     else if (entry == NULL) result = "null_entry";
