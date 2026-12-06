@@ -1,4 +1,5 @@
 # Cleanup
+- [ ] Determine how to handle files with matching names and non-matching file types.
 - [ ] Fix unmatched file type deletion: For now, you're just using `directory_delete()` instead of checking if the delete target is a file or directory
 - [ ] Cleanup `char *` declarations used with `file_path_concatenate`. You're redeclaring and reusing a bunch of variables that already exist. Could be narrowed down to just a few declarations instead.
 - [ ] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different. Might want to use the `?` syntax for this actually.
@@ -10,6 +11,7 @@
 - [ ] Double check that `continue` is in every spot it needs to be
 - [ ] Convert the `string_comparison > 0` and `string_comparison < 0` operations into a function.
 - [ ] There are also likely performance improvements to be found by checking next entries in the current directory to find out if they already exist. Currently, you're likely deleting entries in the target that might already exist in the source. I'm almost certain Claude was wrong on that one.
+- [ ] Change binary name from `main` to `sync`
 - [ ] Convert file type declaration into a single string and use switch statements based on file type instead of if/else.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
 - [ ] Thoroughly test this with your external drive.

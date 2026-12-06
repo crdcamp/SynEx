@@ -302,19 +302,12 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             // So, we copy the source to the target and advance only `s`
             // GET RID OF FILE TYPE CHECKING HERE
             if (string_comparison < 0) {
-                // Don't forget to figure out how to narrow down these file path into
-                // single definitions, rather than separate ones for each logical branch
                 char *source_path_copy = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
                 char *target_path_copy = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
-                printf("Not implemented\n");
-                // If they're both populated directories:
-                // copy the source to the target
-                // Move only source pointer
-                // continue
                 if (s_dir_pop) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("Are both populated directories. The source file is not in the target directory. Copying source to target\n\n");
+                    printf("The source file is not in the target directory. Copying source to target\n\n");
                     directory_copy(source_path_copy, target_path_copy);
                     s = s->fts_link;
                     continue;
@@ -327,7 +320,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 else if (s_file_or_symlink || s_dir_empty) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("Are both files or symlinks. The source file is not in the target directory. Copying source to target\n\n");
+                    printf("The source file is not in the target directory. Copying source to target\n\n");
                     file_copy(source_path_copy, target_path_copy);
                     s = s->fts_link;
                     continue;
@@ -341,7 +334,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 if (t_dir_pop) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("Are both populated directories. The target file is not in the source directory. Deleting target\n\n");
+                    printf("The target file is not in the source directory. Deleting target\n\n");
                     directory_delete(target_path_delete);
                     t = t->fts_link;
                     continue;
@@ -349,7 +342,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 else if (t_file_or_symlink || t_dir_empty) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("Are both files or symlinks. The target file is not in the source directory. Deleting target\n\n");
+                    printf("The target file is not in the source directory. Deleting target\n\n");
                     file_delete(target_path_delete);
                     t = t->fts_link;
                     continue;
