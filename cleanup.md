@@ -6,7 +6,6 @@
 - [ ] Double check that all branches have an else condition for error handling
 - [ ] Double check that `continue` is in every spot it needs to be.
 - [ ] There might be performance improvements to be found by checking next entries in the current directory to find out if they already exist. Currently, you're likely deleting entries in the target that might already exist in the source. I'm almost certain Claude was wrong on that one.
-- [ ] Change binary name from `main` to `sync`
 - [ ] Convert main function so that it handles multiple source directories
 - [ ] Thoroughly test this with your external drive.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
