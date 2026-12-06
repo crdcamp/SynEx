@@ -262,6 +262,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     printf("Target: %s\n", target_path);
 
                     printf("Are both directories and have the same name. Recursing into both\n\n");
+
                     // We only want to recurse into directories that have matching names
                     // Otherwise... it wouldn't make any sense to recurse!
                     directories_sync(arena_scratch, source_path, target_path);
@@ -269,9 +270,8 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     t = t->fts_link;
                     continue;
                 }
-                // Otherwise, if both are regular files or both are symlinks
-                else if (s_file_or_symlink && t_file_or_symlink) {
-                    // And the source and target have the same last edit date, skip over them. Nothing to do here
+                else if (s_file_or_symlink || s_dir_empty) {
+                    // If they have the same edit time, skip
                     if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
                         printf("Source: %s\n", source_path);
                         printf("Target: %s\n", target_path);
@@ -280,18 +280,15 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                         t = t->fts_link;
                         continue;
                     }
-                    // Otherwise, if the source was edited more recently than the target, or the target was edited more recently than the source,
-                    // overwrite the source to the target, regardless if the target was edited more recently
-                    // SIMPLIFY THIS
-                    else if ((s->fts_statp->st_mtime > t->fts_statp->st_mtime) ||
-                        (s->fts_statp->st_mtime < t->fts_statp->st_mtime)) {
-                            printf("Source: %s\n", source_path);
-                            printf("Target: %s\n", target_path);
-                            printf("Are both files and one was edited more recently than the other. Overwriting source to target\n\n");
-                            file_copy(source_path, target_path_copy);
-                            s = s->fts_link;
-                            t = t->fts_link;
-                            continue;
+                    // Otherwise, overwrite the source to the target, regardless of which was edited more recently
+                    else {
+                        printf("Source: %s\n", source_path);
+                        printf("Target: %s\n", target_path);
+                        printf("Are both files and one was edited more recently than the other. Overwriting source to target\n\n");
+                        file_copy(source_path, target_path_copy);
+                        s = s->fts_link;
+                        t = t->fts_link;
+                        continue;
                     }
                 }
             }
