@@ -320,7 +320,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             // If `string_comparison` > 0, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
             if (string_comparison > 0) {
-                if (t_dir_pop) {
+                if (t_type == 1) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("The target file is not in the source directory. Deleting target\n\n");
@@ -328,7 +328,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     t = t->fts_link;
                     continue;
                 }
-                else if (t_file_or_symlink || t_dir_empty) {
+                else if ((t_type == 2) || (t_type == 3)) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("The target file is not in the source directory. Deleting target\n\n");
@@ -338,15 +338,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 }
             }
             // Otherwise, we're dealing with a file type we don't recognize
-            else {
-                printf("Source: %s\n", source_path);
-                printf("Target name: %s\n", target_path);
-                printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
-                        source_path,
-                        FTS_INFO_NAME(s->fts_info),
-                        FTS_INFO_NAME(t->fts_info));
-                exit(EXIT_FAILURE);
-            }
+            else unhandled_type(s, t);
         }
     }
     fts_close(source_handle);
