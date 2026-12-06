@@ -218,9 +218,8 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     printf("Into target file:    %s\n\n", target_path_copy);
                     file_copy(source_path_copy, target_path_copy);
                 }
-                else {
-                    unhandled_type(s, t);
-                }
+                else unhandled_type(s, t);
+
                 s = s->fts_link;
             }
         }
@@ -243,9 +242,8 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     printf("Deleting target file: %s\n\n", target_path_delete);
                     file_delete(target_path_delete);
                 }
-                else {
-                    unhandled_type(s, t);
-                }
+                else unhandled_type(s, t);
+
                 t = t->fts_link;
             }
         }
@@ -288,15 +286,14 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     }
                 }
                 // Otherwise, overwrite the source to the target, regardless of which was edited more recently
-                else {
-                    unhandled_type(s, t);
-                }
+                else unhandled_type(s, t);
             }
 
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
             if (string_comparison < 0) {
-                if (s_dir_pop) {
+                // If it's a directory with data in it
+                if (s_type == 1) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("The source file is not in the target directory. Copying source to target\n\n");
@@ -309,7 +306,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 // copy the source to the target
                 // Move only the source pointer
                 // continue
-                else if (s_file_or_symlink || s_dir_empty) {
+                else if ((s_type == 2) || (s_type == 3)) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("The source file is not in the target directory. Copying source to target\n\n");
@@ -317,6 +314,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     s = s->fts_link;
                     continue;
                 }
+                else unhandled_type(s, t);
             }
 
             // If `string_comparison` > 0, that means the file is in the target, and not the source
