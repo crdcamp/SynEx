@@ -238,6 +238,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         // Otherwise, `s` and `t` are not NULL and we can use string comparisons
         else {
             // There's gotta be a better way to do this file type checking
+            // and... there is! Make sure to make the file types just a single
+            // string and use switch statements on it when you need to refer to file types
+            // REMOVE ALL OF THIS JUNK. THE FILE TYPE CAN BE A SINGLE STRING!
             bool s_dir_pop = is_a_directory_populated(s);
             bool t_dir_pop = is_a_directory_populated(t);
             bool s_file_or_symlink = is_a_file_or_symlink(s);
@@ -279,6 +282,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     }
                     // Otherwise, if the source was edited more recently than the target, or the target was edited more recently than the source,
                     // overwrite the source to the target, regardless if the target was edited more recently
+                    // SIMPLIFY THIS
                     else if ((s->fts_statp->st_mtime > t->fts_statp->st_mtime) ||
                         (s->fts_statp->st_mtime < t->fts_statp->st_mtime)) {
                             printf("Source: %s\n", source_path);
@@ -296,6 +300,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             // START THIS OVER FROM THE TOP AND COMMENT EACH INSTANCE YOU NEED TO HANDLE
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
+            // GET RID OF FILE TYPE CHECKING HERE
             if (string_comparison < 0) {
                 // Don't forget to figure out how to narrow down these file path into
                 // single definitions, rather than separate ones for each logical branch
@@ -306,7 +311,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 // copy the source to the target
                 // Move only source pointer
                 // continue
-                if (s_dir_pop && t_dir_pop) {
+                if (s_dir_pop) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("Are both populated directories. The source file is not in the target directory. Copying source to target\n\n");
@@ -319,23 +324,10 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 // copy the source to the target
                 // Move only the source pointer
                 // continue
-                else if (s_file_or_symlink && t_file_or_symlink) {
+                else if (s_file_or_symlink || s_dir_empty) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("Are both files or symlinks. The source file is not in the target directory. Copying source to target\n\n");
-                    file_copy(source_path_copy, target_path_copy);
-                    s = s->fts_link;
-                    continue;
-                }
-
-                // If they're both unpopulated directories
-                // copy the source to the target
-                // Move only the source pointer
-                // continue
-                else if (s_dir_empty && t_dir_empty) {
-                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
-                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("Are both empty directories. The source file is not in the target directory. Copying source to target\n\n");
                     file_copy(source_path_copy, target_path_copy);
                     s = s->fts_link;
                     continue;
@@ -346,7 +338,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             // So, we delete the target file and advance only `t`
             if (string_comparison > 0) {
                 char *target_path_delete = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
-                if (s_dir_pop && t_dir_pop) {
+                if (t_dir_pop) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("Are both populated directories. The target file is not in the source directory. Deleting target\n\n");
@@ -354,18 +346,10 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     t = t->fts_link;
                     continue;
                 }
-                else if (s_file_or_symlink && t_file_or_symlink) {
+                else if (t_file_or_symlink || t_dir_empty) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("Are both files or symlinks. The target file is not in the source directory. Deleting target\n\n");
-                    file_delete(target_path_delete);
-                    t = t->fts_link;
-                    continue;
-                }
-                else if (s_dir_empty && t_dir_empty) {
-                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
-                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("Are both empty directories. The target file is not in the source directory. Deleting target\n\n");
                     file_delete(target_path_delete);
                     t = t->fts_link;
                     continue;
@@ -445,6 +429,5 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
     fts_close(source_handle);
     fts_close(target_handle);
 
-    // Free everything this call allocated, and nothing belonging to the caller
     arena_scratch->current_offset = 0;
 }
