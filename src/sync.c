@@ -28,6 +28,18 @@ FTSENT *children_get_list(FTS *handle) {
     return children_list;
 }
 
+int file_type(FTSENT *entry) {
+    int result;
+    if (entry != NULL) {
+        if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size > 0)) result = 1; // Populated directory
+        else if ((entry->fts_info == FTS_F) || (entry->fts_info == FTS_SL)) result = 2; // File or symlink
+        else if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size == 0)) result = 3; // Empty directory
+    }
+    else result = 0; // Unrecognized type
+
+    return result;
+}
+
 /*
 Provide a scratch arena, base path, and file name to concatenate
 the base path and file name to create a full path using the scratch arena.
@@ -115,37 +127,6 @@ FTSENT *skip_apple_files(FTSENT *entry) {
         entry = entry->fts_link;
     }
     return entry;
-}
-
-// File type checks
-bool is_a_directory_populated(FTSENT *entry) {
-    if ((entry != NULL) &&
-        (entry->fts_info == FTS_D) &&
-        (entry->fts_statp->st_size > 0)) return true;
-    else return false;
-}
-bool is_a_directory_empty(FTSENT *entry) {
-    if ((entry != NULL) &&
-        (entry->fts_info == FTS_D) &&
-        (entry->fts_statp->st_size == 0)) return true;
-    else return false;
-}
-bool is_a_file_or_symlink(FTSENT *entry) {
-    if ((entry != NULL) && entry->fts_info == FTS_F) return true;
-    else if ((entry != NULL) && entry->fts_info == FTS_SL) return true;
-    else return false;
-}
-
-int file_type(FTSENT *entry) {
-    int result;
-    if (entry != NULL) {
-        if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size > 0)) result = 1; // Populated directory
-        else if ((entry->fts_info == FTS_F) || (entry->fts_info == FTS_SL)) result = 2; // File or symlink
-        else if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size == 0)) result = 3; // Empty directory
-    }
-    else result = 0; // Unrecognized type
-
-    return result;
 }
 
 void unhandled_type(FTSENT *s, FTSENT *t) {
@@ -350,6 +331,5 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
     }
     fts_close(source_handle);
     fts_close(target_handle);
-
     arena_scratch->current_offset = 0;
 }
