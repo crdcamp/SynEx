@@ -1,6 +1,7 @@
 # Cleanup
-- [ ] Cleanup `char *` declarations used with `file_path_concatenate`. You're redeclaring and reusing a bunch of variables that already exist. Could be narrowed down to just a few declarations instead.
+- [ ] Double check string path cleanup.
 - [ ] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different. Might want to use the `?` syntax for this actually.
+- [ ] Add error handling for unrecognized file types in `s` and `t` == NULL cases.
 - [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
 - [ ] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
   - [ ] `skip_apple_files()` also needs a wqay to handle spotlight files that precede with `._`
@@ -13,6 +14,7 @@
 - [ ] Convert file type declaration into a single string and use switch statements based on file type instead of if/else.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
 - [ ] Thoroughly test this with your external drive.
+- [x] Cleanup `char *` declarations used with `file_path_concatenate`. You're redeclaring and reusing a bunch of variables that already exist. Could be narrowed down to just a few declarations instead.
 - [x] Remove file type checking for files with the same name. File extensions show up in the file name, so there's no need to check the target's type.
 - [x] Determine how to handle files with matching names and non-matching file types.
 - [x] Test if `file_copy()` actually works for empty directories.
