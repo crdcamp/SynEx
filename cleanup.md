@@ -13,6 +13,7 @@
 - [ ] Convert file type declaration into a single string and use switch statements based on file type instead of if/else.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
 - [ ] Thoroughly test this with your external drive.
+- [x] Remove file type checking for files with the same name. File extensions show up in the file name, so there's no need to check the target's type.
 - [x] Determine how to handle files with matching names and non-matching file types.
 - [x] Test if `file_copy()` actually works for empty directories.
 - [x] **THIS IS THE MOST IMPORTANT ISSUE:** The deeper mistake is requiring s and t to be the same type in the < and > branches. When the names differ, the two entries are unrelated. < means copy s based on s's type alone. > means delete t based on t's type alone. Type mismatch only matters when names are equal.
