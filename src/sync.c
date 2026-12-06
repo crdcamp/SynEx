@@ -196,35 +196,18 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 char *source_path_copy = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
                 char *target_path_copy = file_path_concatenate(arena_scratch, target_directory, s->fts_name);
 
-                switch (s_type) {
-                    case 1: // Populated directory
-                        break;
-                    case 2: // File or symlink
-                        break;
-                    case 3: // Empty directory
-                        break;
-                    case 0: // Unrecognized type
-                        break;
-                }
-
-                if (is_a_directory_populated(s)) {
+                // If it's a populated directory
+                if (s_type == 1) {
                     printf("Source copy path:    %s\n", source_path_copy);
                     printf("Target copy path:    %s\n\n", target_path_copy);
                     directory_copy(source_path_copy, target_path_copy);
                 }
-                else if (is_a_file_or_symlink(s)) {
+                // If it's a file, symlink, or empty directory
+                if ((s_type == 2) || (s_type == 3)) {
                     printf("Copying source file: %s\n", source_path_copy);
                     printf("Into target file:    %s\n\n", target_path_copy);
                     file_copy(source_path_copy, target_path_copy);
                 }
-                else if (is_a_directory_empty(s)) {
-                    // This wont print for some reason, but it seems to be working
-                    printf("EMPTY SOURCE: %s\nCopying to target\n\n", source_path_copy);
-                    file_copy(source_path_copy, target_path_copy);
-                }
-
-                // ADD ERROR HANDLING FOR UNRECOGNIZED FILE TYPES HERE
-
                 s = s->fts_link;
             }
         }
