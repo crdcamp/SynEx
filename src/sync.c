@@ -279,9 +279,17 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
                         printf("Source: %s\n", source_path);
                         printf("Target: %s\n", target_path);
-                        printf("Are both files or symlinks and have the same edit time. Moving both pointers forward\n\n");
+                        printf("Have the same edit time. Moving both pointers forward\n\n");
                         s = s->fts_link;
                         t = t->fts_link;
+                        continue;
+                    }
+                    // Otherwise, overwrite the source to the target, regardless of edit time
+                    else {
+                        printf("Source: %s\n", source_path);
+                        printf("Target: %s\n", target_path);
+                        printf("Have different edit times. Overwriting source to target\n\n");
+                        file_copy(source_path, target_path_copy);
                         continue;
                     }
                 }
@@ -337,7 +345,6 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     continue;
                 }
             }
-            // Otherwise, we're dealing with a file type we don't recognize
             else unhandled_type(s, t);
         }
     }
