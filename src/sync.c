@@ -136,7 +136,6 @@ bool is_a_file_or_symlink(FTSENT *entry) {
     else return false;
 }
 
-
 char *file_type(FTSENT *entry) {
     char *result;
     if (entry != NULL) {
