@@ -27,15 +27,21 @@ void file_delete(char *file_path);
 void directory_copy(const char *source, const char *target);
 void directory_delete(char *file_path);
 
-void entry_copy(Arena *arena_scratch, FTSENT *source_entry, char *target_directory);
-void entry_delete(Arena *arena_scratch, FTSENT *entry);
-
 // Sync operations
 bool is_a_directory_populated(FTSENT *entry);
 bool is_a_file(FTSENT *entry);
 void directories_sync(Arena *arena_scratch, char *source, char *target);
 
-// REWRITE SECTION
+char *file_type(FTSENT *entry);
+
+
+
+// Section for later cleanup
+bool is_a_symlink(FTSENT *entry);
+FTSENT *skip_apple_files(FTSENT *entry);
+bool is_a_directory_empty(FTSENT *entry);
+void directories_sync(Arena *arena_scratch, char *source_directory, char *target_directory);
+
 // For error printing (this can almost certainly be done without defining this struct)
 static const char *FTS_INFO_NAME(unsigned short info) {
     switch (info) {
@@ -54,10 +60,5 @@ static const char *FTS_INFO_NAME(unsigned short info) {
         default:          return "UNKNOWN";
     }
 }
-
-bool is_a_symlink(FTSENT *entry);
-FTSENT *skip_apple_files(FTSENT *entry);
-bool is_a_directory_empty(FTSENT *entry);
-void directories_sync(Arena *arena_scratch, char *source_directory, char *target_directory);
 
 #endif
