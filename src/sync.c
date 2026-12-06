@@ -249,7 +249,6 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             bool t_dir_empty = is_a_directory_empty(t);
 
             int string_comparison = strcmp(s->fts_name, t->fts_name);
-
             char *source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
             char *target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
             char *target_path_copy = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
@@ -262,7 +261,6 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
                     printf("Are both directories and have the same name. Recursing into both\n\n");
-
                     // We only want to recurse into directories that have matching names
                     // Otherwise... it wouldn't make any sense to recurse!
                     directories_sync(arena_scratch, source_path, target_path);
