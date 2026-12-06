@@ -1,19 +1,19 @@
 # Cleanup
-- [ ] Convert file type declaration into a single string created from a type function and use switch statements based on file type instead of if/else.
-- [ ] Determine if the `t == NULL` and `s == NULL` sections need recursive calls (I'm pretty sure they do).
-- [ ] Convert unregognized file type handling into a function  in `s` and `t` == NULL cases.
-- [ ] Change all "if, then, else" cases to `?` syntax.
-- [ ] You might need to add deletion of the target directory if you're copying over am empty source directory
-- [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
-- [ ] `skip_apple_files()` needs a way to handle spotlight files that precede with `._`
 - [ ] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
+- [ ] `skip_apple_files()` needs a way to handle spotlight files that precede with `._`
+- [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
+- [ ] You might need to add deletion of the target directory if you're copying over am empty source directory
+- [ ] Determine if the `t == NULL` and `s == NULL` sections need recursive calls.
 - [ ] You need a more certain way of determining if a directory is empty.
 - [ ] Double check that all branches have an else condition for error handling
 - [ ] Double check that `continue` is in every spot it needs to be.
-- [ ] There are also likely performance improvements to be found by checking next entries in the current directory to find out if they already exist. Currently, you're likely deleting entries in the target that might already exist in the source. I'm almost certain Claude was wrong on that one.
+- [ ] There might be performance improvements to be found by checking next entries in the current directory to find out if they already exist. Currently, you're likely deleting entries in the target that might already exist in the source. I'm almost certain Claude was wrong on that one.
 - [ ] Change binary name from `main` to `sync`
-- [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
+- [ ] Convert main function so that it handles multiple source directories
 - [ ] Thoroughly test this with your external drive.
+- [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
+- [x] Convert unrecognized file type handling into a function  in `s` and `t` == NULL cases.
+- [x] Convert file type declaration into a single int created from a type function and use switch statements based on file type instead of if/else.
 - [x] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different.
 - [x] Cleanup `char *` declarations used with `file_path_concatenate`. You're redeclaring and reusing a bunch of variables that already exist. Could be narrowed down to just a few declarations instead.
 - [x] Remove file type checking for files with the same name. File extensions show up in the file name, so there's no need to check the target's type.
