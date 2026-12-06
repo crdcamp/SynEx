@@ -229,26 +229,22 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             while (t != NULL) {
                 t = skip_apple_files(t);
                 if (t == NULL) break;
-                char *source_path_delete = file_path_concatenate(arena_scratch, source_directory, t->fts_name);
+                int t_type = file_type(t);
                 char *target_path_delete = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
-                printf("Source delete path:        %s\n", source_path_delete);
-                printf("Target delete path:        %s\n", target_path_delete);
-                if (is_a_directory_populated(t)) {
-                printf("Deleting target directory: %s\n\n", target_path_delete);
+
+                // If it's a populated directory
+                if (t_type == 1) {
+                    printf("Deleting target directory: %s\n\n", target_path_delete);
                     directory_delete(target_path_delete);
                 }
-                else if (is_a_file_or_symlink(t)) {
-                    printf("Deleting target file:      %s\n\n", target_path_delete);
+                // If it's a file, symlink, or empty directory
+                else if ((t_type == 2) || (t_type == 3)) {
+                    printf("Deleting target file: %s\n\n", target_path_delete);
                     file_delete(target_path_delete);
                 }
-                // This wont print for some reason, but it seems to be working
-                else if (is_a_directory_empty(t)) {
-                    printf("EMPTY TARGET: %s\nCopying to target\n\n", source_path_delete);
-                    file_delete(target_path_delete);
+                else {
+                    unhandled_type(s, t);
                 }
-
-                // ADD ERROR HANDLING FOR UNRECOGNIZED FILE TYPES HERE
-
                 t = t->fts_link;
             }
         }
