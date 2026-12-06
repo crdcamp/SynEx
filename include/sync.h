@@ -33,6 +33,7 @@ bool is_a_file(FTSENT *entry);
 void directories_sync(Arena *arena_scratch, char *source, char *target);
 
 int file_type(FTSENT *entry);
+void unhandled_type(FTSENT *s, FTSENT *t);
 
 
 

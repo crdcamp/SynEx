@@ -148,6 +148,15 @@ int file_type(FTSENT *entry) {
     return result;
 }
 
+void unhandled_type(FTSENT *s, FTSENT *t) {
+    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+    printf("Target name: %s/%s\n", t->fts_path, t->fts_name);
+    printf("ERROR: UNHANDLED TYPE: (s info=%s, t info=%s)\n",
+            FTS_INFO_NAME(s->fts_info),
+            FTS_INFO_NAME(t->fts_info));
+    exit(EXIT_FAILURE);
+}
+
 ///////////////////////////
 ///// REWRITE SECTION /////
 ///////////////////////////
@@ -203,10 +212,13 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     directory_copy(source_path_copy, target_path_copy);
                 }
                 // If it's a file, symlink, or empty directory
-                if ((s_type == 2) || (s_type == 3)) {
+                else if ((s_type == 2) || (s_type == 3)) {
                     printf("Copying source file: %s\n", source_path_copy);
                     printf("Into target file:    %s\n\n", target_path_copy);
                     file_copy(source_path_copy, target_path_copy);
+                }
+                else {
+                    unhandled_type(s, t);
                 }
                 s = s->fts_link;
             }
