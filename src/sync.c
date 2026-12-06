@@ -28,6 +28,25 @@ FTSENT *children_get_list(FTS *handle) {
     return children_list;
 }
 
+// Skip Apple-specific files to avoid future compatability issues
+char *apple_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes"};
+size_t apple_files_size = sizeof(apple_files) / sizeof(apple_files[0]);
+FTSENT *skip_apple_files(FTSENT *entry) {
+    while (entry != NULL) {
+        bool is_apple = false;
+        for (size_t i = 0; i < apple_files_size; i++) {
+            if (strcmp(entry->fts_name, apple_files[i]) == 0) {
+                printf("Apple file `%s` found. Skipping\n\n", apple_files[i]);
+                is_apple = true;
+                break;
+            }
+        }
+        if (!is_apple) break;
+        entry = entry->fts_link;
+    }
+    return entry;
+}
+
 int file_type(FTSENT *entry) {
     int result;
     if (entry != NULL) {
@@ -107,26 +126,6 @@ void directory_delete(char *file_path) {
         }
     }
     fts_close(handle);
-}
-
-// Skip Apple-specific files to avoid future compatability issues
-FTSENT *skip_apple_files(FTSENT *entry) {
-    char *apple_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes"};
-    size_t apple_files_size = sizeof(apple_files) / sizeof(apple_files[0]);
-
-    while (entry != NULL) {
-        bool is_apple = false;
-        for (size_t i = 0; i < apple_files_size; i++) {
-            if (strcmp(entry->fts_name, apple_files[i]) == 0) {
-                printf("Apple file `%s` found. Skipping\n\n", apple_files[i]);
-                is_apple = true;
-                break;
-            }
-        }
-        if (!is_apple) break;
-        entry = entry->fts_link;
-    }
-    return entry;
 }
 
 void unhandled_type(FTSENT *s, FTSENT *t) {
@@ -241,7 +240,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
 
             // If both files have the same name...
             if (string_comparison == 0) {
-                // ... and both are directories with data in them...
+                // and both are directories with data in them...
                 if ((s_type == 1) && (t_type == 1)) {
                     // Skip to the next entry by moving both pointers forward and leave it to the next recursion
                     printf("Source: %s\nand\n", source_path);
@@ -256,7 +255,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 }
                 // If it's a file, symlink, or empty directory
                 else if ((s_type == 2) || (s_type == 3)) {
-                    // If they have the same edit time, skip
+                    // ...and they have the same edit time, skip
                     if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
                         printf("Source: %s\n", source_path);
                         printf("Target: %s\n", target_path);
