@@ -1,7 +1,6 @@
 # Cleanup
-- [ ] Double check string path cleanup.
 - [ ] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different. Might want to use the `?` syntax for this actually.
-- [ ] Add error handling for unrecognized file types in `s` and `t` == NULL cases.
+- [ ] Convert unregognized file type handling into a function  in `s` and `t` == NULL cases.
 - [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
 - [ ] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
   - [ ] `skip_apple_files()` also needs a wqay to handle spotlight files that precede with `._`
