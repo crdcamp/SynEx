@@ -1,14 +1,15 @@
 # Cleanup
-- [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
-- [ ] You might need to add deletion of the target directory if you're copying over am empty source directory
-- [ ] Determine if the `t == NULL` and `s == NULL` sections need recursive calls.
-- [ ] You need a more certain way of determining if a directory is empty.
-- [ ] Double check that all branches have an else condition for error handling
 - [ ] Double check that `continue` is in every spot it needs to be.
+- [ ] Double check that all branches have an else condition for error handling
+- [ ] You need a more certain way of determining if a directory is empty.
+- [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
 - [ ] There might be performance improvements to be found by checking next entries in the current directory to find out if they already exist. Currently, you're likely deleting entries in the target that might already exist in the source. I'm almost certain Claude was wrong on that one.
-- [ ] Convert main function so that it handles multiple source directories
+- [ ] Convert main function so that it handles multiple source directories.
+- [ ] Figure out if you can print the errors without that massive struct.
 - [ ] Thoroughly test this with your external drive.
+- [ ] Comment out all print statements.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
+- [x] Determine if the `t == NULL` and `s == NULL` sections need recursive calls.
 - [x] `skip_apple_files()` needs a way to handle spotlight files that precede with `._`
 - [x] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
 - [x] Convert unrecognized file type handling into a function  in `s` and `t` == NULL cases.
