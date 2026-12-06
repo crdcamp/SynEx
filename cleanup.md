@@ -1,9 +1,6 @@
 # Cleanup
-- [ ] Determine how to handle files with matching names and non-matching file types.
-- [ ] Fix unmatched file type deletion: For now, you're just using `directory_delete()` instead of checking if the delete target is a file or directory
 - [ ] Cleanup `char *` declarations used with `file_path_concatenate`. You're redeclaring and reusing a bunch of variables that already exist. Could be narrowed down to just a few declarations instead.
 - [ ] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different. Might want to use the `?` syntax for this actually.
-- [ ] Test if `file_copy()` actually works for empty directories.
 - [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
 - [ ] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
   - [ ] `skip_apple_files()` also needs a wqay to handle spotlight files that precede with `._`
@@ -16,6 +13,8 @@
 - [ ] Convert file type declaration into a single string and use switch statements based on file type instead of if/else.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
 - [ ] Thoroughly test this with your external drive.
+- [x] Determine how to handle files with matching names and non-matching file types.
+- [x] Test if `file_copy()` actually works for empty directories.
 - [x] **THIS IS THE MOST IMPORTANT ISSUE:** The deeper mistake is requiring s and t to be the same type in the < and > branches. When the names differ, the two entries are unrelated. < means copy s based on s's type alone. > means delete t based on t's type alone. Type mismatch only matters when names are equal.
 
 # AI Review Recommendations
