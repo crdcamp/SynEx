@@ -29,7 +29,6 @@ FTSENT *children_get_list(FTS *handle) {
 }
 
 // Skip Apple-specific files to avoid future compatibility issues
-// Skip Apple-specific files to avoid future compatibility issues
 static const char *const apple_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes"};
 static const size_t apple_files_size = sizeof(apple_files) / sizeof(apple_files[0]);
 FTSENT *skip_apple_files(FTSENT *entry) {
@@ -53,6 +52,7 @@ FTSENT *skip_apple_files(FTSENT *entry) {
     return entry;
 }
 
+// Determine file type and return it's indication as a single integer
 int file_type(FTSENT *entry) {
     int result;
     if (entry != NULL) {
@@ -134,6 +134,7 @@ void directory_delete(char *file_path) {
     fts_close(handle);
 }
 
+// Exit the function if an unrecognized file type is encountered
 void unhandled_type(FTSENT *s, FTSENT *t) {
     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
     printf("Target name: %s/%s\n", t->fts_path, t->fts_name);
@@ -143,9 +144,6 @@ void unhandled_type(FTSENT *s, FTSENT *t) {
     exit(EXIT_FAILURE);
 }
 
-///////////////////////////
-///// REWRITE SECTION /////
-///////////////////////////
 void directories_sync(Arena *arena_scratch, char *source_directory, char *target_directory) {
     // TODO: When this function is fully functional, change this to "Sync complete"
     if (source_directory == NULL || target_directory == NULL) {
@@ -181,7 +179,6 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         s = skip_apple_files(s);
         t = skip_apple_files(t);
 
-        // YOU MIGHT NEED TO CALL RECURSION AT THE END OF THESE
         // If `t` is NULL, that means all the remaining source files are not in the target directory
         // So, we copy the remaining files in the current source directory to the target directory, and advance only `s`
         if (t == NULL) {
