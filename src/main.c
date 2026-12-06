@@ -11,9 +11,9 @@ int main(void) {
 
     // Define test directories and test the sync function
     printf("Syncing directories...\n");
-    char *source = "TestDirs/Source/";
-    char *target = "TestDirs/Target";
-    directories_sync(&arena_scratch, source, target);
+    char *source_dir = "/Users/christiancamp/Desktop/Code";
+    char *target_dir = "/Volumes/CRCSSD";
+    directories_sync(&arena_scratch, source_dir, target_dir);
     // Some actual confirmation of matching directories should precede this
     printf("Directories successfully synced\n");
 

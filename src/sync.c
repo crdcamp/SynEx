@@ -120,9 +120,9 @@ void directory_delete(char *file_path) {
             fprintf(stderr, "directory_delete error: %s: %s\n", entry->fts_path, strerror(entry->fts_errno));
             exit(EXIT_FAILURE);
         }
-        // Deliberately didn`t call `file_delete` here to keep things separate. Ya neva know...
         if (remove(entry->fts_path) != 0) {
-            printf("`directory_delete` error: %s\n", strerror(errno));
+            if (errno == ENOENT) continue; // Already removed (e.g. AppleDouble companion file)
+            printf("`directory_delete` error: %s: %s\n", entry->fts_path, strerror(errno));
             exit(EXIT_FAILURE);
         }
     }
@@ -150,6 +150,8 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         return;
     }
 
+    const size_t arena_mark = arena_scratch->current_offset;
+
     char *source_directory_fts[] = {source_directory, NULL};
     char *target_directory_fts[] = {target_directory, NULL};
 
@@ -170,6 +172,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
     FTSENT *s = source_children;
     FTSENT *t = target_children;
     while (s != NULL || t != NULL) {
+        arena_scratch->current_offset = arena_mark;
         s = skip_apple_files(s);
         t = skip_apple_files(t);
 
@@ -177,6 +180,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         // So, we copy the remaining files in the current source directory to the target directory, and advance only `s`
         if (t == NULL) {
             while (s != NULL) {
+                arena_scratch->current_offset = arena_mark;
                 s = skip_apple_files(s);
                 if (s == NULL) break;
 
@@ -205,6 +209,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         // So, we delete the remaining files in the current target directory, and advance only `t`
         if (s == NULL) {
             while (t != NULL) {
+                arena_scratch->current_offset = arena_mark;
                 t = skip_apple_files(t);
                 if (t == NULL) break;
 
@@ -329,5 +334,5 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
     }
     fts_close(source_handle);
     fts_close(target_handle);
-    arena_scratch->current_offset = 0;
+    arena_scratch->current_offset = arena_mark;
 }

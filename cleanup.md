@@ -1,13 +1,13 @@
 # Cleanup
+- [ ] Convert main function so that it handles multiple source directories.
 - [ ] You need a more certain way of determining if a directory is empty.
 - [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
-- [ ] There might be performance improvements to be found by checking next entries in the current directory to find out if they already exist. Currently, you're likely deleting entries in the target that might already exist in the source. I'm almost certain Claude was wrong on that one.
-- [ ] Convert main function so that it handles multiple source directories.
 - [ ] Figure out if you can print the errors without that massive struct.
 - [ ] Consider treating empty directories and files as the same thing (might not want to do this for future implementations).
 - [ ] Thoroughly test this with your external drive.
 - [ ] Comment out all print statements.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
+- [x] **Major issue:** Arena is overflowing!!!
 - [x] Double check that all branches have an else condition for error handling
 - [x] Double check that `continue` is in every spot it needs to be.
 - [x] Determine if the `t == NULL` and `s == NULL` sections need recursive calls.
