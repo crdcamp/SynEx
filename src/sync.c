@@ -136,15 +136,14 @@ bool is_a_file_or_symlink(FTSENT *entry) {
     else return false;
 }
 
-char *file_type(FTSENT *entry) {
-    char *result;
+int file_type(FTSENT *entry) {
+    int result;
     if (entry != NULL) {
-        if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size > 0)) result = "dir_pop";
-        else if ((entry->fts_info == FTS_SL) || (entry->fts_info == FTS_F)) result = "file_or_sl";
-        else if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size == 0)) result = "dir_empty";
+        if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size > 0)) result = 1; // Populated directory
+        else if ((entry->fts_info == FTS_F) || (entry->fts_info == FTS_SL)) result = 2; // File or symlink
+        else if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size == 0)) result = 3; // Empty directory
     }
-    else if (entry == NULL) result = "null_entry";
-    else result = "unknown_type";
+    else result = 0; // Unrecognized type
 
     return result;
 }
@@ -193,8 +192,21 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             while (s != NULL) {
                 s = skip_apple_files(s);
                 if (s == NULL) break;
+                int s_type = file_type(s);
                 char *source_path_copy = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
                 char *target_path_copy = file_path_concatenate(arena_scratch, target_directory, s->fts_name);
+
+                switch (s_type) {
+                    case 1: // Populated directory
+                        break;
+                    case 2: // File or symlink
+                        break;
+                    case 3: // Empty directory
+                        break;
+                    case 0: // Unrecognized type
+                        break;
+                }
+
                 if (is_a_directory_populated(s)) {
                     printf("Source copy path:    %s\n", source_path_copy);
                     printf("Target copy path:    %s\n\n", target_path_copy);

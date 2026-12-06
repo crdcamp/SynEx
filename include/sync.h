@@ -32,7 +32,7 @@ bool is_a_directory_populated(FTSENT *entry);
 bool is_a_file(FTSENT *entry);
 void directories_sync(Arena *arena_scratch, char *source, char *target);
 
-char *file_type(FTSENT *entry);
+int file_type(FTSENT *entry);
 
 
 
