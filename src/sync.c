@@ -249,6 +249,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             bool t_dir_empty = is_a_directory_empty(t);
 
             int string_comparison = strcmp(s->fts_name, t->fts_name);
+
             char *source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
             char *target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
             char *target_path_copy = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
@@ -260,7 +261,6 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     // Skip to the next entry by moving both pointers forward and leave it to the next recursion
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
-
                     printf("Are both directories and have the same name. Recursing into both\n\n");
 
                     // We only want to recurse into directories that have matching names
@@ -293,19 +293,14 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 }
             }
 
-
-            // START THIS OVER FROM THE TOP AND COMMENT EACH INSTANCE YOU NEED TO HANDLE
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
-            // GET RID OF FILE TYPE CHECKING HERE
             if (string_comparison < 0) {
-                char *source_path_copy = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
-                char *target_path_copy = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
                 if (s_dir_pop) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("The source file is not in the target directory. Copying source to target\n\n");
-                    directory_copy(source_path_copy, target_path_copy);
+                    directory_copy(source_path, target_path_copy);
                     s = s->fts_link;
                     continue;
                 }
@@ -318,21 +313,20 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("The source file is not in the target directory. Copying source to target\n\n");
-                    file_copy(source_path_copy, target_path_copy);
+                    file_copy(source_path, target_path_copy);
                     s = s->fts_link;
                     continue;
                 }
             }
 
-            // If `string_comparison` > 0 and they're the same file type, that means the file is in the target, and not the source
+            // If `string_comparison` > 0, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
             if (string_comparison > 0) {
-                char *target_path_delete = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
                 if (t_dir_pop) {
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("The target file is not in the source directory. Deleting target\n\n");
-                    directory_delete(target_path_delete);
+                    directory_delete(target_path);
                     t = t->fts_link;
                     continue;
                 }
@@ -340,15 +334,13 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     printf("Target: %s/%s\n", t->fts_path, t->fts_name);
                     printf("The target file is not in the source directory. Deleting target\n\n");
-                    file_delete(target_path_delete);
+                    file_delete(target_path);
                     t = t->fts_link;
                     continue;
                 }
             }
             // Otherwise, we're dealing with a file type we don't recognize
             else {
-                source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
-                target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
                 printf("Source: %s\n", source_path);
                 printf("Target name: %s\n", target_path);
                 printf("ERROR: UNHANDLED TYPE: %s (s info=%s, t info=%s)\n",
@@ -359,8 +351,6 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             }
         }
     }
-
-    // Cleanup
     fts_close(source_handle);
     fts_close(target_handle);
 
