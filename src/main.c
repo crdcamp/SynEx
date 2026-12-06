@@ -10,6 +10,7 @@ int main(void) {
     arena_init(&arena_scratch, arena_scratch_buffer, arena_scratch_buffer_length);
 
     // Define test directories and test the sync function
+    printf("Syncing directories...\n");
     char *source = "TestDirs/Source/";
     char *target = "TestDirs/Target";
     directories_sync(&arena_scratch, source, target);

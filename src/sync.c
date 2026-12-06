@@ -28,7 +28,7 @@ FTSENT *children_get_list(FTS *handle) {
     return children_list;
 }
 
-// Skip Apple-specific files to avoid future compatibility issues
+// Skip Apple-specific files generated for spotlight indexing to avoid future compatibility issues
 static const char *const apple_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes"};
 static const size_t apple_files_size = sizeof(apple_files) / sizeof(apple_files[0]);
 FTSENT *skip_apple_files(FTSENT *entry) {
@@ -76,7 +76,6 @@ char *file_path_concatenate(Arena *arena_scratch, char *base_path, char *file_na
 
     return file_path;
 }
-
 // Copy a single file
 void file_copy(const char *source, const char *target) {
     if (copyfile(source, target, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_NOFOLLOW) != 0) {
@@ -85,7 +84,6 @@ void file_copy(const char *source, const char *target) {
     }
     return;
 }
-
 // Delete a single file
 void file_delete(char *file_path) {
     if (remove(file_path) != 0) {
@@ -94,7 +92,6 @@ void file_delete(char *file_path) {
     }
     return;
 }
-
 // Recursively copy a directory and all of its contents. Overwrites if names are the same
 void directory_copy(const char *source, const char *target) {
     if (copyfile(source, target, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW) != 0) {
@@ -103,7 +100,6 @@ void directory_copy(const char *source, const char *target) {
     }
     return;
 }
-
 // Recursively delete a directory and all of its contents
 void directory_delete(char *file_path) {
     char *paths[2] = {file_path, NULL};
@@ -120,7 +116,6 @@ void directory_delete(char *file_path) {
         // since `remove` only works on empty directories
         // `fts_read` will recurse back to the empty directories and handle them
         if (entry->fts_info == FTS_D) continue;
-
         if (entry->fts_info == FTS_DNR || entry->fts_info == FTS_ERR || entry->fts_info == FTS_NS) {
             fprintf(stderr, "directory_delete error: %s: %s\n", entry->fts_path, strerror(entry->fts_errno));
             exit(EXIT_FAILURE);
@@ -133,9 +128,8 @@ void directory_delete(char *file_path) {
     }
     fts_close(handle);
 }
-
 // Exit the function if an unrecognized file type is encountered
-void unhandled_type(FTSENT *s, FTSENT *t) {
+void file_unhandled_type(FTSENT *s, FTSENT *t) {
     printf("Source: %s/%s\n", s->fts_path, s->fts_name);
     printf("Target name: %s/%s\n", t->fts_path, t->fts_name);
     printf("ERROR: UNHANDLED TYPE: (s info=%s, t info=%s)\n",
@@ -185,6 +179,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             while (s != NULL) {
                 s = skip_apple_files(s);
                 if (s == NULL) break;
+
                 int s_type = file_type(s);
                 char *source_path_copy = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
                 char *target_path_copy = file_path_concatenate(arena_scratch, target_directory, s->fts_name);
@@ -201,7 +196,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     printf("Into target file:    %s\n\n", target_path_copy);
                     file_copy(source_path_copy, target_path_copy);
                 }
-                else unhandled_type(s, t);
+                else file_unhandled_type(s, t);
 
                 s = s->fts_link;
             }
@@ -212,6 +207,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             while (t != NULL) {
                 t = skip_apple_files(t);
                 if (t == NULL) break;
+
                 int t_type = file_type(t);
                 char *target_path_delete = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
 
@@ -225,7 +221,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     printf("Deleting target file: %s\n\n", target_path_delete);
                     file_delete(target_path_delete);
                 }
-                else unhandled_type(s, t);
+                else file_unhandled_type(s, t);
 
                 t = t->fts_link;
             }
@@ -277,7 +273,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     }
                 }
                 // Otherwise, overwrite the source to the target, regardless of which was edited more recently
-                else unhandled_type(s, t);
+                else file_unhandled_type(s, t);
             }
 
             // If `string_comparison` < 0, that means the file is in the source, and not the target
@@ -305,7 +301,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     s = s->fts_link;
                     continue;
                 }
-                else unhandled_type(s, t);
+                else file_unhandled_type(s, t);
             }
 
             // If `string_comparison` > 0, that means the file is in the target, and not the source
@@ -328,7 +324,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     continue;
                 }
             }
-            else unhandled_type(s, t);
+            else file_unhandled_type(s, t);
         }
     }
     fts_close(source_handle);
