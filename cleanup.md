@@ -6,6 +6,7 @@
 - [ ] Test if `file_copy()` actually works for empty directories.
 - [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
 - [ ] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
+  - [ ] `skip_apple_files()` also needs a wqay to handle spotlight files that precede with `._`
 - [ ] Implement ternary operations where applicable. Would make the code a lot easier to read.
 - [ ] Double check that all branches have an else condition for error handling
 - [ ] Double check that `continue` is in every spot it needs to be
