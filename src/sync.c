@@ -348,62 +348,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     continue;
                 }
             }
-
-            /////////////////////////////////////////////////////
-            ///// UNMATCHED FILE HANDLING AND ERROR HANDLING/////
-            /////////////////////////////////////////////////////
-            // THIS COULD DEFINITELY BE SIMPLIFIED. Just gonna leave as is for now
-            // YOU ALSO NEED TO ADD HANDLING FOR DIRECTORY VS FILE DELETION
-            // For now, you're just using `directory_delete()` instead of checking
-            // if the delete target is a file or directory
-            if (s_dir_pop && !t_dir_pop) {
-                printf("Source: %s\n", source_path);
-                printf("Target: %s\n", target_path);
-                printf("Are different types: %s and %s\n", FTS_INFO_NAME(s->fts_info), FTS_INFO_NAME(t->fts_info));
-                printf("Deleting target path: %s\n", target_path);
-                // Delete the target file
-                directory_delete(target_path);
-                // Overwrite the source file
-                target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
-                printf("Overwriting to: %s\n\n", target_path);
-                directory_copy(source_path, target_path);
-                // Move both pointers forward
-                s = s->fts_link;
-                t = t->fts_link;
-                continue;
-            }
-            else if (s_file_or_symlink && !t_file_or_symlink) {
-                printf("Source: %s\n", source_path);
-                printf("Target: %s\n", target_path);
-                printf("Are different types: %s and %s\n", FTS_INFO_NAME(s->fts_info), FTS_INFO_NAME(t->fts_info));
-                printf("Deleting target path: %s\n", target_path);
-                // Delete the target file
-                directory_delete(target_path);
-                // Overwrite the source file
-                target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
-                printf("Overwriting to: %s\n\n", target_path);
-                file_copy(source_path, target_path);
-                // Move both pointers forward
-                s = s->fts_link;
-                t = t->fts_link;
-                continue;
-            }
-            else if (s_dir_empty && !t_dir_empty) {
-                printf("Source: %s\n", source_path);
-                printf("Target: %s\n", target_path);
-                printf("Are different types: %s and %s\n", FTS_INFO_NAME(s->fts_info), FTS_INFO_NAME(t->fts_info));
-                printf("Deleting target path: %s\n", target_path);
-                // Delete the target file
-                directory_delete(target_path);
-                // Overwrite the source file
-                target_path = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
-                printf("Overwriting to: %s\n\n", target_path);
-                file_copy(source_path, target_path);
-                // Move both pointers forward
-                s = s->fts_link;
-                t = t->fts_link;
-                continue;
-            }
+            // Otherwise, we're dealing with a file type we don't recognize
             else {
                 source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
                 target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
