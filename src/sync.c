@@ -28,20 +28,26 @@ FTSENT *children_get_list(FTS *handle) {
     return children_list;
 }
 
-// Skip Apple-specific files to avoid future compatability issues
-char *apple_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes"};
-size_t apple_files_size = sizeof(apple_files) / sizeof(apple_files[0]);
+// Skip Apple-specific files to avoid future compatibility issues
+// Skip Apple-specific files to avoid future compatibility issues
+static const char *const apple_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes"};
+static const size_t apple_files_size = sizeof(apple_files) / sizeof(apple_files[0]);
 FTSENT *skip_apple_files(FTSENT *entry) {
     while (entry != NULL) {
         bool is_apple = false;
+        // Exact-name matches
         for (size_t i = 0; i < apple_files_size; i++) {
             if (strcmp(entry->fts_name, apple_files[i]) == 0) {
-                printf("Apple file `%s` found. Skipping\n\n", apple_files[i]);
                 is_apple = true;
                 break;
             }
         }
+        // AppleDouble files (._*)
+        if (!is_apple && entry->fts_name[0] == '.' && entry->fts_name[1] == '_') {
+            is_apple = true;
+        }
         if (!is_apple) break;
+        printf("Apple file `%s` found. Skipping\n\n", entry->fts_name);
         entry = entry->fts_link;
     }
     return entry;
