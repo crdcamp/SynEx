@@ -195,6 +195,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         s = skip_apple_files(s);
         t = skip_apple_files(t);
 
+        // YOU MIGHT NEED TO CALL RECURSION AT THE END OF THESE
         // If `t` is NULL, that means all the remaining source files are not in the target directory
         // So, we copy the remaining files in the current source directory to the target directory, and advance only `s`
         if (t == NULL) {
@@ -248,28 +249,21 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 t = t->fts_link;
             }
         }
+
         // Otherwise, `s` and `t` are not NULL and we can use string comparisons
         else {
-            // There's gotta be a better way to do this file type checking
-            // and... there is! Make sure to make the file types just a single
-            // string and use switch statements on it when you need to refer to file types
-            // REMOVE ALL OF THIS JUNK. THE FILE TYPE CAN BE A SINGLE STRING!
-            bool s_dir_pop = is_a_directory_populated(s);
-            bool t_dir_pop = is_a_directory_populated(t);
-            bool s_file_or_symlink = is_a_file_or_symlink(s);
-            bool t_file_or_symlink = is_a_file_or_symlink(t);
-            bool s_dir_empty = is_a_directory_empty(s);
-            bool t_dir_empty = is_a_directory_empty(t);
-
             int string_comparison = strcmp(s->fts_name, t->fts_name);
             char *source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
             char *target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
             char *target_path_copy = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
 
+            int s_type = file_type(s);
+            int t_type = file_type(t);
+
             // If both files have the same name...
             if (string_comparison == 0) {
                 // ... and both are directories with data in them...
-                if (s_dir_pop && t_dir_pop) {
+                if ((s_type == 1) && (t_type == 1)) {
                     // Skip to the next entry by moving both pointers forward and leave it to the next recursion
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
@@ -281,7 +275,8 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     t = t->fts_link;
                     continue;
                 }
-                else if (s_file_or_symlink || s_dir_empty) {
+                // If it's a file, symlink, or empty directory
+                else if ((s_type == 2) || (s_type == 3)) {
                     // If they have the same edit time, skip
                     if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
                         printf("Source: %s\n", source_path);
@@ -291,16 +286,10 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                         t = t->fts_link;
                         continue;
                     }
-                    // Otherwise, overwrite the source to the target, regardless of which was edited more recently
-                    else {
-                        printf("Source: %s\n", source_path);
-                        printf("Target: %s\n", target_path);
-                        printf("Are both files and one was edited more recently than the other. Overwriting source to target\n\n");
-                        file_copy(source_path, target_path_copy);
-                        s = s->fts_link;
-                        t = t->fts_link;
-                        continue;
-                    }
+                }
+                // Otherwise, overwrite the source to the target, regardless of which was edited more recently
+                else {
+                    unhandled_type(s, t);
                 }
             }
 
