@@ -6,6 +6,7 @@
 bool directory_empty(const char *file_path);
 bool directory_exists(const char *file_path);
 void pre_handling(char *source_directory, char *target_directory);
+void post_handling(char *source_directory, char *target_directory);
 
 // NOTE: The directory handling here is a bit more hard coded than I'd like it to be
 // however, I'm going to come back to this project another time, since it now works as intended
@@ -34,6 +35,14 @@ int main(void) {
         directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
         printf("%s and %s successfully synced\n", source_dirs[i], target_dirs[i]);
     }
+
+
+    // Take the target directory paths and create empty directories that match their structure
+    // in the project's folder
+
+    // Compare this directory structure with the base path of target directories using
+    // some slight variation of `directories_sync` that doesn't recurse into the directories,
+    // and instead just checks the first level of the directories using `fts_children`
 
     return 0;
 }
