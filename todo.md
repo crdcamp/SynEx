@@ -1,6 +1,7 @@
-# Cleanup
-- [ ] Figure out if you can print the errors without that massive struct.
+# When you next revisit this project
+- [ ] Need a final pass for cleanup after individual directories have been handled.
 - [ ] Cleanup main function to be more flexible and automated for handling multiple directories
+- [ ] Figure out if you can print the errors without that massive struct.
 - [ ] Consider treating empty directories and files as the same thing (might not want to do this for future implementations).
 - [ ] Thoroughly test this with your external drive.
 - [ ] Comment out all print statements.
