@@ -23,7 +23,7 @@ int by_name(const FTSENT **a, const FTSENT **b);
 
 // File operations
 char *file_path_concatenate(Arena *arena_scratch, char *base_path, char *file_name);
-FTSENT *skip_apple_files(FTSENT *entry);
+FTSENT *files_skip(FTSENT *entry);
 int file_type(FTSENT *entry);
 void file_copy(const char *source, const char *target);
 void file_delete(char *file_path);
