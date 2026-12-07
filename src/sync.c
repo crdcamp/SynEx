@@ -256,15 +256,19 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             if (string_comparison == 0) {
                 // and both are directories with data in them...
                 if ((s_type == 1) && (t_type == 1)) {
-                    // If they're both .git files
-                    if (strcmp(s->fts_name, ".git") == 0) {
+                    // If they're both .git files, and they have different edit times, overwrite the source git file to the target
+                    if ((strcmp(s->fts_name, ".git") == 0) && (s->fts_statp->st_mtime != t->fts_statp->st_mtime)) {
                         printf("Updating target directory's git file: %s\n", target_path);
                         // printf("Deleting %s\n", target_path_copy);
                         // directory_delete(target_path);
                         printf("Copying %s\n\n", source_path);
                         directory_copy(source_path, target_path_copy);
+                        s = s->fts_link;
+                        t = t->fts_link;
+                        continue;
                     }
-
+                    // Otherwise, recurse into both directories
+                    else {
                     // Skip to the next entry by moving both pointers forward and leave it to the next recursion
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
@@ -275,6 +279,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     s = s->fts_link;
                     t = t->fts_link;
                     continue;
+                    }
                 }
                 // If it's a file, symlink, or empty directory
                 else if ((s_type == 2) || (s_type == 3)) {
