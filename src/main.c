@@ -3,9 +3,9 @@
 #include "../include/arena.h"
 #include "../include/sync.h"
 
-bool directory_empty(const char *file_path);
+int directory_empty(const char *file_path);
 bool directory_exists(const char *file_path);
-void pre_handling(char *source_directory, char *target_directory);
+bool pre_handling(const char *source_dir, const char *target_dir);
 void dummy_dir(char *target_dirs[]);
 void post_handling(char *source_directory, char *target_directory);
 
@@ -32,7 +32,7 @@ int main(void) {
     }
     for (size_t i = 0; i < source_dirs_size; i++) {
         pre_handling(source_dirs[i], target_dirs[i]);
-        printf("Syncing directories:\nSource: %s\nTarget: %s\n", source_dirs[i], target_dirs[i]);
+        printf("Syncing directories:\nSource: %s\nTarget: %s\n\n", source_dirs[i], target_dirs[i]);
         directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
     }
     printf("Directories successfully synced\n");
@@ -54,49 +54,44 @@ bool directory_exists(const char *file_path) {
     exit(EXIT_FAILURE);
 }
 
-bool directory_empty(const char *file_path) {
+// 1 = empty, 0 = not empty, -1 = error
+int directory_empty(const char *file_path) {
     DIR *directory = opendir(file_path);
     if (directory == NULL) {
         fprintf(stderr, "%s: %s\n", file_path, strerror(errno));
-        return false;
+        return -1;
     }
-    bool is_empty = true;
+    int result = 1;
     struct dirent *entry;
-
     while ((entry = readdir(directory)) != NULL) {
-        bool is_current_dir = (strcmp(entry->d_name, ".") == 0);
-        bool is_parent_dir  = (strcmp(entry->d_name, "..") == 0);
-
-        if (is_current_dir || is_parent_dir) {
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
             continue;
         }
-
-        is_empty = false;
+        result = 0;
         break;
     }
-
     closedir(directory);
-    return is_empty;
+    return result;
 }
 
-void pre_handling(char *source_dir, char *target_dir) {
-// Check whether the source and target directories exist, and are populated
+// Returns true only if the pair is safe to sync
+bool pre_handling(const char *source_dir, const char *target_dir) {
     if (!directory_exists(source_dir)) {
-        printf("Error: Source directory `%s` does not exist\n", source_dir);
-        return;
+        fprintf(stderr, "Error: Source directory `%s` does not exist\n", source_dir);
+        return false;
     }
-    if (directory_empty(source_dir)) {
-        printf("Error: An empty source directory was provided. Please provide a populated source directory\n");
-        return;
+    if (directory_empty(source_dir) != 0) {  // empty OR error
+        fprintf(stderr, "Error: Source `%s` is empty or unreadable\n", source_dir);
+        return false;
     }
     if (!directory_exists(target_dir)) {
-        printf("Target directory `%s' does not exist. Creating...\n", target_dir);
-        if (mkdir(target_dir, 0777) != 0) {
-            perror("Failed to create directory");
-            exit(EXIT_FAILURE);
-            return;
+        printf("Target directory `%s` does not exist. Creating...\n", target_dir);
+        if (mkdir(target_dir, 0777) != 0 && errno != EEXIST) {
+            fprintf(stderr, "Failed to create `%s`: %s\n", target_dir, strerror(errno));
+            return false;
         }
     }
+    return true;
 }
 
 
