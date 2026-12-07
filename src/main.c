@@ -20,6 +20,7 @@ int main(void) {
     arena_init(&arena_scratch, arena_scratch_buffer, arena_scratch_buffer_length);
 
     // Define source and target directories. The arrays must be aligned
+    // This will eventually only require that the base paths be provided
     char *source_dirs[] = {"/Users/christiancamp/Desktop/Code", "/Users/christiancamp/Documents"};
     char *target_dirs[] = {"/Volumes/CRCSSD/Code", "/Volumes/CRCSSD/Documents"};
 
@@ -30,11 +31,11 @@ int main(void) {
         printf("Error: An equal number of source and target directories must be provided\nSource directories count: %zu\nTarget directories count: %zu\n", source_dirs_size, target_dirs_size);
         return 1;
     }
+    printf("Syncing directories...\n");
     for (size_t i = 0; i < source_dirs_size; i++) {
         if (!pre_handling(source_dirs[i], target_dirs[i])) {
             continue;
         }
-        printf("Syncing directories:\nSource: %s\nTarget: %s\n", source_dirs[i], target_dirs[i]);
         directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
     }
     printf("Directories successfully synced\n");
@@ -97,8 +98,7 @@ bool pre_handling(const char *source_dir, const char *target_dir) {
 }
 
 
-// Create a dummy directory that's just a copy of the file names
-// in the target directory array
+// Create a dummy directory that's just a copy of the file names and the target directory root structure
 // This will be `dummy_dir`
 
 // Using the `dummy_dir`, create a function called `post_handling` that compares
