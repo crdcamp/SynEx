@@ -1,4 +1,5 @@
 # Cleanup
+- [ ] Need to somehow adjust `directories_sync()` so that it checks if the source directory that it's opening already exists in the target directory.
 - [ ] Convert main function so that it handles multiple source directories.
 - [ ] You need a more certain way of determining if a directory is empty.
 - [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
@@ -7,6 +8,7 @@
 - [ ] Thoroughly test this with your external drive.
 - [ ] Comment out all print statements.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
+- [x] Make a separate handling branch for `.git` files. If the source .git directory was edited more recently, just delete the target `.git` directory and overwrite it using the source's
 - [x] Oh joy. New error involving this file path: `Target: /Volumes/CRCSSD/System Volume Information`. Address this.
 - [x] **Major issue:** Arena is overflowing!!!
 - [x] Double check that all branches have an else condition for error handling
