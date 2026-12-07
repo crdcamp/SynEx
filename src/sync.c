@@ -12,9 +12,9 @@ int by_name(const FTSENT **a, const FTSENT **b) {
 
 // Create a NULL-terminated list of children files/directories for a given directory.
 FTSENT *children_get_list(FTS *handle) {
-    errno = 0; // Always set to 0 in a function, since errno can be edited by other operations
+    errno = 0;
+    FTSENT *list_head = fts_read(handle);
     // If `fts_info` returns as FTS_DNR, FTS_ERR or FTS_NS, that will set the external `errno`
-    FTSENT *list_head = fts_read(handle); // Handle has the be read before being passed to `fts_children`
     if (errno != 0) {
         printf("Error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
@@ -28,24 +28,26 @@ FTSENT *children_get_list(FTS *handle) {
     return children_list;
 }
 
+// Rename this. It will need to be general purpose later
 // Skip Apple-specific files generated for spotlight indexing to avoid future compatibility issues
-static const char *const apple_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes"};
-static const size_t apple_files_size = sizeof(apple_files) / sizeof(apple_files[0]);
-FTSENT *skip_apple_files(FTSENT *entry) {
+static const char *const skip_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes", "System Volume Information"};
+static const size_t skip_files_size = sizeof(skip_files) / sizeof(skip_files[0]);
+FTSENT *files_skip(FTSENT *entry) {
     while (entry != NULL) {
-        bool is_apple = false;
+        bool skip = false;
         // Exact-name matches
-        for (size_t i = 0; i < apple_files_size; i++) {
-            if (strcmp(entry->fts_name, apple_files[i]) == 0) {
-                is_apple = true;
+        for (size_t i = 0; i < skip_files_size; i++) {
+            if (strcmp(entry->fts_name, skip_files[i]) == 0) {
+                skip = true;
                 break;
             }
         }
         // AppleDouble files (._*)
-        if (!is_apple && entry->fts_name[0] == '.' && entry->fts_name[1] == '_') {
-            is_apple = true;
+        // This likely isn't the best solution to this problem...
+        if (!skip && entry->fts_name[0] == '.' && entry->fts_name[1] == '_') {
+            skip = true;
         }
-        if (!is_apple) break;
+        if (!skip) break;
         printf("Apple file `%s` found. Skipping\n\n", entry->fts_name);
         entry = entry->fts_link;
     }
@@ -173,15 +175,15 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
     FTSENT *t = target_children;
     while (s != NULL || t != NULL) {
         arena_scratch->current_offset = arena_mark;
-        s = skip_apple_files(s);
-        t = skip_apple_files(t);
+        s = files_skip(s);
+        t = files_skip(t);
 
         // If `t` is NULL, that means all the remaining source files are not in the target directory
         // So, we copy the remaining files in the current source directory to the target directory, and advance only `s`
         if (t == NULL) {
             while (s != NULL) {
                 arena_scratch->current_offset = arena_mark;
-                s = skip_apple_files(s);
+                s = files_skip(s);
                 if (s == NULL) break;
 
                 int s_type = file_type(s);
@@ -210,7 +212,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         if (s == NULL) {
             while (t != NULL) {
                 arena_scratch->current_offset = arena_mark;
-                t = skip_apple_files(t);
+                t = files_skip(t);
                 if (t == NULL) break;
 
                 int t_type = file_type(t);
@@ -242,6 +244,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             int s_type = file_type(s);
             int t_type = file_type(t);
 
+            // This should maybe be a switch statement
             // If both files have the same name...
             if (string_comparison == 0) {
                 // and both are directories with data in them...
