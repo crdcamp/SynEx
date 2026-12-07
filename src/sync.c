@@ -262,6 +262,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                         // printf("Deleting %s\n", target_path_copy);
                         // directory_delete(target_path);
                         // printf("Copying %s\n\n", source_path);
+                        directory_delete(target_path);
                         directory_copy(source_path, target_path_copy);
                         s = s->fts_link;
                         t = t->fts_link;
