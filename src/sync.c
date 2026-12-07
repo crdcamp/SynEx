@@ -256,7 +256,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             if (string_comparison == 0) {
                 // and both are directories with data in them...
                 if ((s_type == 1) && (t_type == 1)) {
-                    // If they're both .git files, and they have different edit times, overwrite the source git file to the target
+                    // If they're both .git directories, and they have different edit times, overwrite the source git file to the target
                     if ((strcmp(s->fts_name, ".git") == 0) && (s->fts_statp->st_mtime != t->fts_statp->st_mtime)) {
                         printf("Updating target directory's git file: %s\n", target_path);
                         // printf("Deleting %s\n", target_path_copy);
