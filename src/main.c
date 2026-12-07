@@ -3,8 +3,8 @@
 #include "../include/arena.h"
 #include "../include/sync.h"
 
-bool directory_empty(char *file_path);
-bool directory_exists(char *file_path);
+bool directory_empty(const char *file_path);
+bool directory_exists(const char *file_path);
 void pre_handling(char *source_directory, char *target_directory);
 
 int main(void) {
@@ -17,11 +17,11 @@ int main(void) {
         return 1;
     }
     if (directory_empty(source_dir)) {
-        printf("Error: An empty source directory was provided. Please provide a populated directory for the source\n");
+        printf("Error: An empty source directory was provided. Please provide a populated source directory\n");
         return 1;
     }
     if (!directory_exists(target_dir)) {
-        printf("Target directory does not exist. Creating target directory for sync.");
+        printf("Target directory does not exist. Creating target directory `%s` for sync\n", target_dir);
         if (mkdir(target_dir, 0777) != 0) {
             perror("Failed to create directory");
             return 1;
@@ -43,23 +43,19 @@ int main(void) {
     return 0;
 }
 
-bool directory_exists(char *file_path) {
-    DIR* dir = opendir("mydir");
-    if (dir) {
-        /* Directory exists. */
-        return true;
-        closedir(dir);
-    } else if (ENOENT == errno) {
-        return false;
-        closedir(dir);
-    } else {
-        printf("`directory_exists` error: %s: %s\n", file_path, strerror(errno));
-        exit(EXIT_FAILURE);
-        closedir(dir);
+bool directory_exists(const char *file_path) {
+    struct stat st;
+    if (stat(file_path, &st) == 0) {
+        return S_ISDIR(st.st_mode);
     }
+    if (errno == ENOENT || errno == ENOTDIR) {
+        return false;
+    }
+    fprintf(stderr, "`directory_exists` error: %s: %s\n", file_path, strerror(errno));
+    exit(EXIT_FAILURE);
 }
 
-bool directory_is_empty(const char *file_path) {
+bool directory_empty(const char *file_path) {
     DIR *directory = opendir(file_path);
     if (directory == NULL) {
         fprintf(stderr, "%s: %s\n", file_path, strerror(errno));

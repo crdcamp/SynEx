@@ -30,8 +30,6 @@ void file_delete(char *file_path);
 void directory_copy(const char *source, const char *target);
 void directory_delete(char *file_path);
 void file_unhandled_type(FTSENT *s, FTSENT *t);
-
-// Main
 void directories_sync(Arena *arena_scratch, char *source, char *target);
 
 // For error printing (this can almost certainly be done without defining this struct)
