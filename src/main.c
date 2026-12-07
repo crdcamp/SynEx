@@ -47,9 +47,11 @@ bool directory_exists(char *file_path) {
         closedir(dir);
     } else if (ENOENT == errno) {
         return false;
+        closedir(dir);
     } else {
         printf("`directory_exists` error: %s: %s\n", file_path, strerror(errno));
         exit(EXIT_FAILURE);
+        closedir(dir);
     }
 }
 
