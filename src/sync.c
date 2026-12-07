@@ -162,6 +162,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         fts_close(source_handle);
         return;
     }
+
     FTS *target_handle = fts_open(target_directory_fts, FTS_PHYSICAL, by_name);
     if (target_handle == NULL)  {
         fts_close(target_handle);
@@ -244,11 +245,26 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             int s_type = file_type(s);
             int t_type = file_type(t);
 
+            /////////////////////////////////////////////////////////////////
+            // If the source's parent is the same as the current target file,
+            // and the source and target are directories with matching names,
+            // recurse both into the next directory
+            /////////////////////////////////////////////////////////////////
+
             // This should maybe be a switch statement
             // If both files have the same name...
             if (string_comparison == 0) {
                 // and both are directories with data in them...
                 if ((s_type == 1) && (t_type == 1)) {
+                    // If they're both .git files
+                    if (strcmp(s->fts_name, ".git") == 0) {
+                        printf("Updating target directory's git file: %s\n", target_path);
+                        // printf("Deleting %s\n", target_path_copy);
+                        // directory_delete(target_path);
+                        printf("Copying %s\n\n", source_path);
+                        directory_copy(source_path, target_path_copy);
+                    }
+
                     // Skip to the next entry by moving both pointers forward and leave it to the next recursion
                     printf("Source: %s\nand\n", source_path);
                     printf("Target: %s\n", target_path);
