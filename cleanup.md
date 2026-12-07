@@ -1,5 +1,8 @@
 # Cleanup
-- [ ] Need to somehow adjust `directories_sync()` so that it checks if the source directory that it's opening already exists in the target directory.
+- [ ] Add file handling to main to check if the directories you're targeting actually exits. Do this by:
+  - Checking if the source exists. If it doesn't, exit the code and alert the user.
+  - Checking if the target exists. If it doesn't, make a directory at the target's location and proceed
+  - I believe that all of this should be handled in `main.c`
 - [ ] Convert main function so that it handles multiple source directories.
 - [ ] You need a more certain way of determining if a directory is empty.
 - [ ] Figure out how to fix the issue with double slashes `//` in the source file. This doesn't seem to be causing any issues as of now, but it's worth addressing for OCD purposes regardless.
