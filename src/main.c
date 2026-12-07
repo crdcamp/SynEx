@@ -6,9 +6,10 @@
 bool directory_empty(const char *file_path);
 bool directory_exists(const char *file_path);
 void pre_handling(char *source_directory, char *target_directory);
+void dummy_dir(char *target_dirs[]);
 void post_handling(char *source_directory, char *target_directory);
 
-// NOTE: The directory handling here is a bit more hard coded than I'd like it to be
+// NOTE: The directory path handling here is a bit more hard coded than I'd like it to be
 // however, I'm going to come back to this project another time, since it now works as intended
 int main(void) {
     // Create a scratch arena and sync directories
@@ -36,13 +37,7 @@ int main(void) {
         printf("%s and %s successfully synced\n", source_dirs[i], target_dirs[i]);
     }
 
-
-    // Take the target directory paths and create empty directories that match their structure
-    // in the project's folder
-
-    // Compare this directory structure with the base path of target directories using
-    // some slight variation of `directories_sync` that doesn't recurse into the directories,
-    // and instead just checks the first level of the directories using `fts_children`
+    //post_handling("", char *target_directory)
 
     return 0;
 }
@@ -103,3 +98,13 @@ void pre_handling(char *source_dir, char *target_dir) {
         }
     }
 }
+
+
+// Create a dummy directory that's just a copy of the file names
+// in the target directory array
+// This will be `dummy_dir`
+
+// Using the `dummy_dir`, create a function called `post_handling` that compares
+// the root children of the dummy directory with the root children of the source directory
+// and delete non-matching files
+// Don't forget to close files and delete the dummy directory as well
