@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <dirent.h>
 
 #include "../include/arena.h"
@@ -8,26 +9,6 @@ bool directory_exists(const char *file_path);
 void pre_handling(char *source_directory, char *target_directory);
 
 int main(void) {
-    char *source_dir = "/Users/christiancamp/Desktop/Code";
-    char *target_dir = "/Volumes/CRCSSD/Code";
-
-    // Check whether the source and target directories exist, and are populated
-    if (!directory_exists(source_dir)) {
-        printf("Error: Source directory `%s` does not exist\n", source_dir);
-        return 1;
-    }
-    if (directory_empty(source_dir)) {
-        printf("Error: An empty source directory was provided. Please provide a populated source directory\n");
-        return 1;
-    }
-    if (!directory_exists(target_dir)) {
-        printf("Target directory does not exist. Creating target directory `%s` for sync\n", target_dir);
-        if (mkdir(target_dir, 0777) != 0) {
-            perror("Failed to create directory");
-            return 1;
-        }
-    }
-
     // Create a scratch arena and sync directories
     size_t arena_scratch_buffer_size = PATH_MAX*4;
     Arena arena_scratch = {0};
@@ -35,10 +16,19 @@ int main(void) {
     size_t arena_scratch_buffer_length = sizeof(arena_scratch_buffer) / sizeof(arena_scratch_buffer[0]);
     arena_init(&arena_scratch, arena_scratch_buffer, arena_scratch_buffer_length);
 
-    // Sync the directories
-    printf("Syncing directories...\n");
-    directories_sync(&arena_scratch, source_dir, target_dir);
-    printf("Directories successfully synced\n");
+    char *source_dirs[] = {"/Users/christiancamp/Desktop/Code", "/Users/christiancamp/Documents"};
+    char *target_dirs[] = {"/Volumes/CRCSSD/Code", "/Volumes/CRCSSD/Code"};
+
+    size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
+    size_t target_dirs_size = sizeof(target_dirs) / sizeof(target_dirs[0]);
+    if (source_dirs_size != target_dirs_size) {
+        printf("Error: An equal number of source and target directories must be provided\nSource directories count: %zu\nTarget directories count: %zu\n", source_dirs_size, target_dirs_size);
+        return 1;
+    }
+    for (size_t i = 0; i < source_dirs_size; i++) {
+        pre_handling(source_dirs[i], target_dirs[i]);
+        directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
+    }
 
     return 0;
 }
@@ -78,4 +68,24 @@ bool directory_empty(const char *file_path) {
 
     closedir(directory);
     return is_empty;
+}
+
+void pre_handling(char *source_dir, char *target_dir) {
+// Check whether the source and target directories exist, and are populated
+    if (!directory_exists(source_dir)) {
+        printf("Error: Source directory `%s` does not exist\n", source_dir);
+        return;
+    }
+    if (directory_empty(source_dir)) {
+        printf("Error: An empty source directory was provided. Please provide a populated source directory\n");
+        return;
+    }
+    if (!directory_exists(target_dir)) {
+        printf("Target directory `%s' does not exist. Creating...\n", target_dir);
+        if (mkdir(target_dir, 0777) != 0) {
+            perror("Failed to create directory");
+            exit(EXIT_FAILURE);
+            return;
+        }
+    }
 }
