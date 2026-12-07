@@ -16,12 +16,12 @@ FTSENT *children_get_list(FTS *handle) {
     FTSENT *list_head = fts_read(handle);
     // If `fts_info` returns as FTS_DNR, FTS_ERR or FTS_NS, that will set the external `errno`
     if (errno != 0) {
-        printf("Error: %s\n", strerror(errno));
+        // printf("Error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
     FTSENT *children_list = fts_children(handle, 0);
     if (errno != 0) {
-        printf("Error: %s\n", strerror(errno));
+        // printf("Error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
 
@@ -48,7 +48,7 @@ FTSENT *files_skip(FTSENT *entry) {
             skip = true;
         }
         if (!skip) break;
-        printf("Apple file `%s` found. Skipping\n\n", entry->fts_name);
+        // printf("Apple file `%s` found. Skipping\n\n", entry->fts_name);
         entry = entry->fts_link;
     }
     return entry;
@@ -81,7 +81,7 @@ char *file_path_concatenate(Arena *arena_scratch, char *base_path, char *file_na
 // Copy a single file
 void file_copy(const char *source, const char *target) {
     if (copyfile(source, target, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_NOFOLLOW) != 0) {
-        printf("Error: %s\n", strerror(errno));
+        // printf("Error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
     return;
@@ -89,7 +89,7 @@ void file_copy(const char *source, const char *target) {
 // Delete a single file
 void file_delete(char *file_path) {
     if (remove(file_path) != 0) {
-        printf("`file_delete` error: %s\n", strerror(errno));
+        // printf("`file_delete` error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
     return;
@@ -97,7 +97,7 @@ void file_delete(char *file_path) {
 // Recursively copy a directory and all of its contents. Overwrites if names are the same
 void directory_copy(const char *source, const char *target) {
     if (copyfile(source, target, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW) != 0) {
-        printf("`directory_copy` error: %s\n", strerror(errno));
+        // printf("`directory_copy` error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
     return;
@@ -107,7 +107,7 @@ void directory_delete(char *file_path) {
     char *paths[2] = {file_path, NULL};
     FTS *handle = fts_open(paths, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
     if (handle == NULL) {
-        printf("`directory_delete` error: %s\n", strerror(errno));
+        // printf("`directory_delete` error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
 
@@ -119,12 +119,12 @@ void directory_delete(char *file_path) {
         // `fts_read` will recurse back to the empty directories and handle them
         if (entry->fts_info == FTS_D) continue;
         if (entry->fts_info == FTS_DNR || entry->fts_info == FTS_ERR || entry->fts_info == FTS_NS) {
-            fprintf(stderr, "directory_delete error: %s: %s\n", entry->fts_path, strerror(entry->fts_errno));
+            // fprintf(stderr, "directory_delete error: %s: %s\n", entry->fts_path, strerror(entry->fts_errno));
             exit(EXIT_FAILURE);
         }
         if (remove(entry->fts_path) != 0) {
             if (errno == ENOENT) continue; // Already removed (e.g. AppleDouble companion file)
-            printf("`directory_delete` error: %s: %s\n", entry->fts_path, strerror(errno));
+            // printf("`directory_delete` error: %s: %s\n", entry->fts_path, strerror(errno));
             exit(EXIT_FAILURE);
         }
     }
@@ -132,11 +132,11 @@ void directory_delete(char *file_path) {
 }
 // Exit the function if an unrecognized file type is encountered
 void file_unhandled_type(FTSENT *s, FTSENT *t) {
-    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
-    printf("Target name: %s/%s\n", t->fts_path, t->fts_name);
-    printf("ERROR: UNHANDLED TYPE: (s info=%s, t info=%s)\n",
-            FTS_INFO_NAME(s->fts_info),
-            FTS_INFO_NAME(t->fts_info));
+    // printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+    // printf("Target name: %s/%s\n", t->fts_path, t->fts_name);
+    // printf("ERROR: UNHANDLED TYPE: (s info=%s, t info=%s)\n",
+            // FTS_INFO_NAME(s->fts_info),
+            // FTS_INFO_NAME(t->fts_info));
     exit(EXIT_FAILURE);
 }
 
@@ -144,10 +144,10 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
     // TODO: When this function is fully functional, change this to "Sync complete"
     if (source_directory == NULL || target_directory == NULL) {
         if (source_directory == NULL) {
-            printf("End of source directory found for current recursion\n");
+            // printf("End of source directory found for current recursion\n");
         }
         if (target_directory == NULL) {
-            printf("End of target directory found for current recursion\n");
+            // printf("End of target directory found for current recursion\n");
         }
         return;
     }
@@ -193,14 +193,14 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
 
                 // If it's a populated directory
                 if (s_type == 1) {
-                    printf("Source copy path:    %s\n", source_path_copy);
-                    printf("Target copy path:    %s\n\n", target_path_copy);
+                    // printf("Source copy path:    %s\n", source_path_copy);
+                    // printf("Target copy path:    %s\n\n", target_path_copy);
                     directory_copy(source_path_copy, target_path_copy);
                 }
                 // If it's a file, symlink, or empty directory
                 else if ((s_type == 2) || (s_type == 3)) {
-                    printf("Copying source file: %s\n", source_path_copy);
-                    printf("Into target file:    %s\n\n", target_path_copy);
+                    // printf("Copying source file: %s\n", source_path_copy);
+                    // printf("Into target file:    %s\n\n", target_path_copy);
                     file_copy(source_path_copy, target_path_copy);
                 }
                 else file_unhandled_type(s, t);
@@ -221,12 +221,12 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
 
                 // If it's a populated directory
                 if (t_type == 1) {
-                    printf("Deleting target directory: %s\n\n", target_path_delete);
+                    // printf("Deleting target directory: %s\n\n", target_path_delete);
                     directory_delete(target_path_delete);
                 }
                 // If it's a file, symlink, or empty directory
                 else if ((t_type == 2) || (t_type == 3)) {
-                    printf("Deleting target file: %s\n\n", target_path_delete);
+                    // printf("Deleting target file: %s\n\n", target_path_delete);
                     file_delete(target_path_delete);
                 }
                 else file_unhandled_type(s, t);
@@ -258,10 +258,10 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 if ((s_type == 1) && (t_type == 1)) {
                     // If they're both .git directories, and they have different edit times, overwrite the source git file to the target
                     if ((strcmp(s->fts_name, ".git") == 0) && (s->fts_statp->st_mtime != t->fts_statp->st_mtime)) {
-                        printf("Updating target directory's git file: %s\n", target_path);
+                        // printf("Updating target directory's git file: %s\n", target_path);
                         // printf("Deleting %s\n", target_path_copy);
                         // directory_delete(target_path);
-                        printf("Copying %s\n\n", source_path);
+                        // printf("Copying %s\n\n", source_path);
                         directory_copy(source_path, target_path_copy);
                         s = s->fts_link;
                         t = t->fts_link;
@@ -270,9 +270,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     // Otherwise, recurse into both directories
                     else {
                     // Skip to the next entry by moving both pointers forward and leave it to the next recursion
-                    printf("Source: %s\nand\n", source_path);
-                    printf("Target: %s\n", target_path);
-                    printf("Are both directories and have the same name. Recursing into both\n\n");
+                    // printf("Source: %s\nand\n", source_path);
+                    // printf("Target: %s\n", target_path);
+                    // printf("Are both directories and have the same name. Recursing into both\n\n");
                     // We only want to recurse into directories that have matching names
                     // Otherwise... it wouldn't make any sense to recurse!
                     directories_sync(arena_scratch, source_path, target_path);
@@ -285,9 +285,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 else if ((s_type == 2) || (s_type == 3)) {
                     // ...and they have the same edit time, skip
                     if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
-                        printf("Source: %s\n", source_path);
-                        printf("Target: %s\n", target_path);
-                        printf("Have the same edit time. Moving both pointers forward\n\n");
+                        // printf("Source: %s\n", source_path);
+                        // printf("Target: %s\n", target_path);
+                        // printf("Have the same edit time. Moving both pointers forward\n\n");
                         s = s->fts_link;
                         t = t->fts_link;
                         continue;
@@ -298,6 +298,8 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                         printf("Target: %s\n", target_path);
                         printf("Have different edit times. Overwriting source to target\n\n");
                         file_copy(source_path, target_path_copy);
+                        s = s->fts_link;
+                        t = t->fts_link;
                         continue;
                     }
                 }
@@ -310,9 +312,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             if (string_comparison < 0) {
                 // If it's a directory with data in it
                 if (s_type == 1) {
-                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
-                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("The source file is not in the target directory. Copying source to target\n\n");
+                    // printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    // printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    // printf("The source file is not in the target directory. Copying source to target\n\n");
                     directory_copy(source_path, target_path_copy);
                     s = s->fts_link;
                     continue;
@@ -323,9 +325,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 // Move only the source pointer
                 // continue
                 else if ((s_type == 2) || (s_type == 3)) {
-                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
-                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("The source file is not in the target directory. Copying source to target\n\n");
+                    // printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    // printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    // printf("The source file is not in the target directory. Copying source to target\n\n");
                     file_copy(source_path, target_path_copy);
                     s = s->fts_link;
                     continue;
@@ -337,17 +339,17 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             // So, we delete the target file and advance only `t`
             if (string_comparison > 0) {
                 if (t_type == 1) {
-                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
-                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("The target file is not in the source directory. Deleting target\n\n");
+                    // printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    // printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    // printf("The target file is not in the source directory. Deleting target\n\n");
                     directory_delete(target_path);
                     t = t->fts_link;
                     continue;
                 }
                 else if ((t_type == 2) || (t_type == 3)) {
-                    printf("Source: %s/%s\n", s->fts_path, s->fts_name);
-                    printf("Target: %s/%s\n", t->fts_path, t->fts_name);
-                    printf("The target file is not in the source directory. Deleting target\n\n");
+                    // printf("Source: %s/%s\n", s->fts_path, s->fts_name);
+                    // printf("Target: %s/%s\n", t->fts_path, t->fts_name);
+                    // printf("The target file is not in the source directory. Deleting target\n\n");
                     file_delete(target_path);
                     t = t->fts_link;
                     continue;

@@ -108,3 +108,5 @@ void pre_handling(char *source_dir, char *target_dir) {
 // the root children of the dummy directory with the root children of the source directory
 // and delete non-matching files
 // Don't forget to close files and delete the dummy directory as well
+
+// beep
