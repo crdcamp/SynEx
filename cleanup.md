@@ -7,12 +7,13 @@
 - [ ] Thoroughly test this with your external drive.
 - [ ] Comment out all print statements.
 - [ ] Figure out additional opportunities for performance gains. Now that the structure is in place, there's definitely LOT more performance to be found.
+- [x] Oh joy. New error involving this file path: `Target: /Volumes/CRCSSD/System Volume Information`. Address this.
 - [x] **Major issue:** Arena is overflowing!!!
 - [x] Double check that all branches have an else condition for error handling
 - [x] Double check that `continue` is in every spot it needs to be.
 - [x] Determine if the `t == NULL` and `s == NULL` sections need recursive calls.
-- [x] `skip_apple_files()` needs a way to handle spotlight files that precede with `._`
-- [x] Declare the array of file names used in `skip_apple_files()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `skip_apple_files()` as a parameter.
+- [x] `files_skip()` needs a way to handle spotlight files that precede with `._`
+- [x] Declare the array of file names used in `files_skip()` in a header as a constant or just in main to avoid redeclaring and recalculating the size each time it's called. Also calculate the size of of the array once and pass it to `files_skip()` as a parameter.
 - [x] Convert unrecognized file type handling into a function  in `s` and `t` == NULL cases.
 - [x] Convert file type declaration into a single int created from a type function and use switch statements based on file type instead of if/else.
 - [x] Simplify `(s->fts_statp->st_mtime == t->fts_statp->st_mtime)` by just making the else case overwriting the file. No need to check both < and > if the file edit times are different.
