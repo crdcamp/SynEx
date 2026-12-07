@@ -1,4 +1,3 @@
-#include <cstdlib>
 #include <dirent.h>
 
 #include "../include/arena.h"
@@ -8,6 +7,8 @@ bool directory_empty(const char *file_path);
 bool directory_exists(const char *file_path);
 void pre_handling(char *source_directory, char *target_directory);
 
+// NOTE: The directory handling here is a bit more hard coded than I'd like it to be
+// however, I'm going to come back to this project another time, since it now works as intended
 int main(void) {
     // Create a scratch arena and sync directories
     size_t arena_scratch_buffer_size = PATH_MAX*4;
@@ -16,9 +17,11 @@ int main(void) {
     size_t arena_scratch_buffer_length = sizeof(arena_scratch_buffer) / sizeof(arena_scratch_buffer[0]);
     arena_init(&arena_scratch, arena_scratch_buffer, arena_scratch_buffer_length);
 
+    // Define source and target directories. The arrays must be aligned
     char *source_dirs[] = {"/Users/christiancamp/Desktop/Code", "/Users/christiancamp/Documents"};
-    char *target_dirs[] = {"/Volumes/CRCSSD/Code", "/Volumes/CRCSSD/Code"};
+    char *target_dirs[] = {"/Volumes/CRCSSD/Code", "/Volumes/CRCSSD/Documents"};
 
+    // Prehandling and syncing for individual directories
     size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
     size_t target_dirs_size = sizeof(target_dirs) / sizeof(target_dirs[0]);
     if (source_dirs_size != target_dirs_size) {
@@ -27,7 +30,9 @@ int main(void) {
     }
     for (size_t i = 0; i < source_dirs_size; i++) {
         pre_handling(source_dirs[i], target_dirs[i]);
+        printf("Syncing %s and %s\n", source_dirs[i], target_dirs[i]);
         directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
+        printf("%s and %s successfully synced\n", source_dirs[i], target_dirs[i]);
     }
 
     return 0;
