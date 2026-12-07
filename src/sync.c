@@ -294,9 +294,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     }
                     // Otherwise, overwrite the source to the target, regardless of edit time
                     else {
-                        printf("Source: %s\n", source_path);
-                        printf("Target: %s\n", target_path);
-                        printf("Have different edit times. Overwriting source to target\n\n");
+                        // printf("Source: %s\n", source_path);
+                        // printf("Target: %s\n", target_path);
+                        // printf("Have different edit times. Overwriting source to target\n\n");
                         file_copy(source_path, target_path_copy);
                         s = s->fts_link;
                         t = t->fts_link;

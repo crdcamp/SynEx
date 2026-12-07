@@ -32,10 +32,10 @@ int main(void) {
     }
     for (size_t i = 0; i < source_dirs_size; i++) {
         pre_handling(source_dirs[i], target_dirs[i]);
-        printf("Syncing %s and %s\n", source_dirs[i], target_dirs[i]);
+        printf("Syncing directories:\nSource: %s\nTarget: %s\n", source_dirs[i], target_dirs[i]);
         directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
-        printf("%s and %s successfully synced\n", source_dirs[i], target_dirs[i]);
     }
+    printf("Directories successfully synced\n");
 
     //post_handling("", char *target_directory)
 
