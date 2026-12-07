@@ -22,6 +22,10 @@ int main(void) {
     }
     if (!directory_exists(target_dir)) {
         printf("Target directory does not exist. Creating target directory for sync.");
+        if (mkdir(target_dir, 0777) != 0) {
+            perror("Failed to create directory");
+            return 1;
+        }
     }
 
     // Create a scratch arena and sync directories
