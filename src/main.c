@@ -22,8 +22,7 @@ int main(void) {
 
     // Define source and target directories. The arrays must be aligned
     char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents"};
-    // Will convert this to a base path that's based on `source_dirs`
-    // No need for this to be an array
+    // Will convert this to a base path that's based on `source_dirs`. No need for this to be an array
     char *target_dirs[] = {"/Volumes/CRCSSD/Desktop", "/Volumes/CRCSSD/Documents"};
 
     // Prehandling and syncing for individual directories
@@ -44,7 +43,6 @@ int main(void) {
         }
         directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
     }
-
     post_handling(&arena_scratch, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
     printf("Directories successfully synced\n");
 

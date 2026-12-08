@@ -208,6 +208,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 s = s->fts_link;
             }
         }
+
         // If `s` is NULL, that means all the remaining target files are not in the source directory
         // So, we delete the remaining files in the current target directory, and advance only `t`
         if (s == NULL) {
@@ -245,14 +246,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
             int s_type = file_type(s);
             int t_type = file_type(t);
 
-            /////////////////////////////////////////////////////////////////
             // If the source's parent is the same as the current target file,
             // and the source and target are directories with matching names,
             // recurse both into the next directory
-            /////////////////////////////////////////////////////////////////
-
-            // This should maybe be a switch statement
-            // If both files have the same name...
             if (string_comparison == 0) {
                 // and both are directories with data in them...
                 if ((s_type == 1) && (t_type == 1)) {
@@ -262,9 +258,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     s = s->fts_link;
                     t = t->fts_link;
                     continue;
-                    //}
                 }
                 // If it's a file, symlink, or empty directory
+                // (considering merging all of these types into one identifier)
                 else if ((s_type == 2) || (s_type == 3)) {
                     // ...and they have the same edit time, skip
                     if (s->fts_statp->st_mtime == t->fts_statp->st_mtime) {
@@ -286,10 +282,10 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                         continue;
                     }
                 }
-                // Otherwise, overwrite the source to the target, regardless of which was edited more recently
                 else file_unhandled_type(s, t);
             }
 
+            // TODO: Add a check for changes in file names to this branch
             // If `string_comparison` < 0, that means the file is in the source, and not the target
             // So, we copy the source to the target and advance only `s`
             if (string_comparison < 0) {
@@ -302,11 +298,6 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                     s = s->fts_link;
                     continue;
                 }
-
-                // If they're both regular files/symlinks:
-                // copy the source to the target
-                // Move only the source pointer
-                // continue
                 else if ((s_type == 2) || (s_type == 3)) {
                     // printf("Source: %s/%s\n", s->fts_path, s->fts_name);
                     // printf("Target: %s/%s\n", t->fts_path, t->fts_name);
@@ -318,6 +309,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 else file_unhandled_type(s, t);
             }
 
+            // TODO: Add a check for changes in file names to this branch
             // If `string_comparison` > 0, that means the file is in the target, and not the source
             // So, we delete the target file and advance only `t`
             if (string_comparison > 0) {
