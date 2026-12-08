@@ -46,7 +46,6 @@ int main(void) {
     post_handling(&arena_scratch, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
     printf("Directories successfully synced\n");
 
-
     return 0;
 }
 
@@ -112,20 +111,48 @@ bool pre_handling(const char *source_dir, const char *target_dir) {
 
 // Clean up the root of the target directory
 void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
+    printf("\n\n");
     size_t checkpoint = arena->current_offset;
-    mkdir("tmp", 0777);
+    char *tmp = "tmp";
+    mkdir(tmp, 0777);
     for (size_t i = 0; i < source_dirs_size; i++) {
         char *source = source_dirs[i];
         char *slash = strrchr(source, '/');
         char *name = slash ? slash + 1 : source;
-        char *path = file_path_concatenate(arena, "tmp", name);
-        printf("PATH: %s\n", path);
+        char *path = file_path_concatenate(arena, tmp, name);
+        printf("TMP PATH: %s\n", path);
         if (mkdir(path, 0777) != 0) {
             perror(path);
         }
     }
 
+    // Create a list of the source root files
+    char *tmp_fts[] = {tmp, NULL};
+    FTS *tmp_handle = fts_open(tmp_fts, FTS_PHYSICAL, by_name);
+    FTSENT *tmp_dir_children = children_get_list(tmp_handle);
+    printf("\nTMP CHILDREN:\n");
+    FTSENT *tmp_ptr = tmp_dir_children;
+    while (tmp_ptr != NULL) {
+        printf("%s\n", tmp_ptr->fts_name);
+        tmp_ptr = tmp_ptr->fts_link;
+    }
+
+    // Create a list of the target root files
+    char *target_root_fts[] = {target_dir, NULL};
+    FTS *target_root_handle = fts_open(target_root_fts, FTS_PHYSICAL, by_name);
+    FTSENT *target_root_children = children_get_list(target_root_handle);
+    printf("\nTARGET ROOT CHILDREN:\n");
+    FTSENT *target_ptr = target_root_children;
+    while (target_ptr != NULL) {
+        target_ptr = files_skip(target_ptr);
+        printf("%s\n", target_ptr->fts_name);
+        target_ptr = target_ptr->fts_link;
+    }
+
     // Don't forget to close any files that might need to be closed
-    directory_delete("tmp");
+    //directory_delete("tmp");
+    fts_close(tmp_handle);
+    fts_close(target_root_handle);
     arena->current_offset = checkpoint;
+    printf("\n\n");
 }

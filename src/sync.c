@@ -57,7 +57,7 @@ FTSENT *files_skip(FTSENT *entry) {
             skip = true;
         }
         if (!skip) break;
-        printf("Apple file `%s` found. Skipping\n\n", entry->fts_name);
+        //printf("Apple file `%s` found. Skipping\n\n", entry->fts_name);
         entry = entry->fts_link;
     }
     return entry;
@@ -70,6 +70,7 @@ int file_type(FTSENT *entry) {
     if (entry != NULL) {
         if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size > 0)) result = 1; // Populated directory
         else if ((entry->fts_info == FTS_F) || (entry->fts_info == FTS_SL)) result = 2; // File or symlink
+        // TODO: Improve empty directory check
         else if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size == 0)) result = 3; // Empty directory
     }
     else result = 0; // Unrecognized type
