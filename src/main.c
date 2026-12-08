@@ -137,17 +137,9 @@ void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size,
     FTS *target_root_handle = fts_open(target_root_fts, FTS_PHYSICAL, by_name);
     FTSENT *target_root_children = children_get_list(target_root_handle);
 
+    // Mimic the file deletion/creation found in `sync.c` to delete files from `t` that are not found in `s`
     FTSENT *s = tmp_dir_children;
     FTSENT *t = target_root_children;
-    while (t != NULL) {
-        t = files_skip(t);
-        printf("%s\n", t->fts_name);
-        t = t->fts_link;
-    }
-
-
-    // Mimic the file deletion/creation found in `sync.c` to
-    // delete files from `t` that are not found in `s`
     while (s != NULL || t != NULL) {
         arena->current_offset = arena_mark;
         t = files_skip(t);
@@ -212,6 +204,6 @@ void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size,
     //directory_delete("tmp");
     fts_close(tmp_handle);
     fts_close(target_root_handle);
-    arena->current_offset = checkpoint;
+    arena->current_offset = arena_mark;
     printf("\n\n");
 }
