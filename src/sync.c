@@ -16,12 +16,12 @@ FTSENT *children_get_list(FTS *handle) {
     FTSENT *list_head = fts_read(handle);
     // If `fts_info` returns as FTS_DNR, FTS_ERR or FTS_NS, that will set the external `errno`
     if (errno != 0) {
-        // printf("Error: %s\n", strerror(errno));
+        printf("Error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
     FTSENT *children_list = fts_children(handle, 0);
     if (errno != 0) {
-        // printf("Error: %s\n", strerror(errno));
+        printf("Error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
 
@@ -48,7 +48,7 @@ FTSENT *files_skip(FTSENT *entry) {
             skip = true;
         }
         if (!skip) break;
-        // printf("Apple file `%s` found. Skipping\n\n", entry->fts_name);
+        printf("Apple file `%s` found. Skipping\n\n", entry->fts_name);
         entry = entry->fts_link;
     }
     return entry;
@@ -81,7 +81,7 @@ char *file_path_concatenate(Arena *arena_scratch, char *base_path, char *file_na
 // Copy a single file
 void file_copy(const char *source, const char *target) {
     if (copyfile(source, target, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_NOFOLLOW) != 0) {
-        // printf("Error: %s\n", strerror(errno));
+        printf("Error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
     return;
@@ -89,7 +89,7 @@ void file_copy(const char *source, const char *target) {
 // Delete a single file
 void file_delete(char *file_path) {
     if (remove(file_path) != 0) {
-        // printf("`file_delete` error: %s\n", strerror(errno));
+        printf("`file_delete` error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
     return;
@@ -97,7 +97,7 @@ void file_delete(char *file_path) {
 // Recursively copy a directory and all of its contents. Overwrites if names are the same
 void directory_copy(const char *source, const char *target) {
     if (copyfile(source, target, NULL, COPYFILE_DATA | COPYFILE_STAT | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW) != 0) {
-        // printf("`directory_copy` error: %s\n", strerror(errno));
+        printf("`directory_copy` error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
     return;
@@ -107,7 +107,7 @@ void directory_delete(char *file_path) {
     char *paths[2] = {file_path, NULL};
     FTS *handle = fts_open(paths, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
     if (handle == NULL) {
-        // printf("`directory_delete` error: %s\n", strerror(errno));
+        printf("`directory_delete` error: %s\n", strerror(errno));
         exit(EXIT_FAILURE);
     }
 
@@ -119,36 +119,29 @@ void directory_delete(char *file_path) {
         // `fts_read` will recurse back to the empty directories and handle them
         if (entry->fts_info == FTS_D) continue;
         if (entry->fts_info == FTS_DNR || entry->fts_info == FTS_ERR || entry->fts_info == FTS_NS) {
-            // fprintf(stderr, "directory_delete error: %s: %s\n", entry->fts_path, strerror(entry->fts_errno));
+            fprintf(stderr, "directory_delete error: %s: %s\n", entry->fts_path, strerror(entry->fts_errno));
             exit(EXIT_FAILURE);
         }
         if (remove(entry->fts_path) != 0) {
-            if (errno == ENOENT) continue; // Already removed (e.g. AppleDouble companion file)
-            // printf("`directory_delete` error: %s: %s\n", entry->fts_path, strerror(errno));
+            if (errno == ENOENT) continue; // Already removed
+            printf("`directory_delete` error: %s: %s\n", entry->fts_path, strerror(errno));
             exit(EXIT_FAILURE);
         }
     }
     fts_close(handle);
 }
 // Exit the function if an unrecognized file type is encountered
-void file_unhandled_type(FTSENT *s, FTSENT *t) {
-    // printf("Source: %s/%s\n", s->fts_path, s->fts_name);
-    // printf("Target name: %s/%s\n", t->fts_path, t->fts_name);
-    // printf("ERROR: UNHANDLED TYPE: (s info=%s, t info=%s)\n",
-            // FTS_INFO_NAME(s->fts_info),
-            // FTS_INFO_NAME(t->fts_info));
+void file_unhandled_type(FTSENT *source, FTSENT *target) {
+    printf("Source: %s/%s\n", source->fts_path, source->fts_name);
+    printf("Target name: %s/%s\n", target->fts_path, target->fts_name);
+    printf("ERROR: UNHANDLED TYPE: (s info=%s, t info=%s)\n",
+            FTS_INFO_NAME(source->fts_info),
+            FTS_INFO_NAME(target->fts_info));
     exit(EXIT_FAILURE);
 }
 
 void directories_sync(Arena *arena_scratch, char *source_directory, char *target_directory) {
-    // TODO: When this function is fully functional, change this to "Sync complete"
     if (source_directory == NULL || target_directory == NULL) {
-        if (source_directory == NULL) {
-            // printf("End of source directory found for current recursion\n");
-        }
-        if (target_directory == NULL) {
-            // printf("End of target directory found for current recursion\n");
-        }
         return;
     }
 
