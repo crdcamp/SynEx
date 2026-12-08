@@ -107,15 +107,16 @@ bool pre_handling(const char *source_dir, const char *target_dir) {
 // and delete non-matching files
 // Don't forget to close files and delete the dummy directory as well
 
+// Clean up the root of the target directory
 void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
     size_t checkpoint = arena->current_offset;
     // Manually Get the file paths for creating a temporary directory in the
     // project folder
     mkdir("tmp", 0777);  // parent must exist; fine if it already does
     for (size_t i = 0; i < source_dirs_size; i++) {
-        const char *source = source_dirs[i];
-        const char *slash = strrchr(source, '/');
-        const char *name = slash ? slash + 1 : source;
+        char *source = source_dirs[i];
+        char *slash = strrchr(source, '/');
+        char *name = slash ? slash + 1 : source;
         char *path = file_path_concatenate(arena, "tmp", name);
         printf("PATH: %s\n", path);
         if (mkdir(path, 0777) != 0) {
@@ -126,5 +127,6 @@ void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, c
     // Now we just need to replicate what happens in sync.c to delete
     // unwanted files in the target root directory
 
+    directory_delete("tmp");
     arena->current_offset = checkpoint;
 }
