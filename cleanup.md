@@ -6,7 +6,5 @@
 - [ ] Change `file_type` function to a switch statement.
 - [ ] Get rid of `dirent` library usage and replace with `fts`. No need to include an entire library to do something that a currently included library can already do.
 - [ ] Consider moving the relevant `main.c` functions into `sync.c`
-- [ ] Figure out if you can print the errors without that massive struct.
+- [ ] Figure out if you can print the errors without that massive struct in [`sync.h`](include/sync.h).
 - [ ] Consider treating empty directories and files as the same thing (might not want to do this for future implementations).
-- [x] Add a final pass for cleanup after individual directories have been handled. This might need to be its own function that just takes the source directories, puts them into one directory, and compares that directory to the target directory after `directories_sync()` is called.
-- [ ] Should the code eject the external hard drive after a successful sync?
