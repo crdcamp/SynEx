@@ -30,7 +30,7 @@ FTSENT *children_get_list(FTS *handle) {
 
 // Rename this. It will need to be general purpose later
 // Skip Apple-specific files generated for spotlight indexing to avoid future compatibility issues
-static const char *const skip_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes", "System Volume Information"};
+static const char *const skip_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes", "System Volume Information", ".localized"};
 static const size_t skip_files_size = sizeof(skip_files) / sizeof(skip_files[0]);
 FTSENT *files_skip(FTSENT *entry) {
     while (entry != NULL) {

@@ -1,4 +1,6 @@
 #include <dirent.h>
+#include <fts.h>
+#include <string.h>
 
 #include "../include/arena.h"
 #include "../include/sync.h"
@@ -6,8 +8,7 @@
 int directory_empty(const char *file_path);
 bool directory_exists(const char *file_path);
 bool pre_handling(const char *source_dir, const char *target_dir);
-void dummy_dir(char *target_dirs[]);
-void post_handling(char *source_directory, char *target_directory);
+void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir);
 
 // NOTE: The directory path handling here is a bit more hard coded than I'd like it to be
 // however, I'm going to come back to this project another time, since it now works as intended
@@ -20,9 +21,8 @@ int main(void) {
     arena_init(&arena_scratch, arena_scratch_buffer, arena_scratch_buffer_length);
 
     // Define source and target directories. The arrays must be aligned
-    // This will eventually only require that the base paths be provided
-    char *source_dirs[] = {"/Users/christiancamp/Desktop/Code", "/Users/christiancamp/Documents"};
-    char *target_dirs[] = {"/Volumes/CRCSSD/Code", "/Volumes/CRCSSD/Documents"};
+    char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents"};
+    char *target_dirs[] = {"/Volumes/CRCSSD/Desktop", "/Volumes/CRCSSD/Documents"}; // The creation of this target path array will eventually be automated and based on `source_dirs`
 
     // Prehandling and syncing for individual directories
     size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
@@ -31,6 +31,7 @@ int main(void) {
         printf("Error: An equal number of source and target directories must be provided\nSource directories count: %zu\nTarget directories count: %zu\n", source_dirs_size, target_dirs_size);
         return 1;
     }
+
     printf("Syncing directories...\n");
     for (size_t i = 0; i < source_dirs_size; i++) {
         if (!pre_handling(source_dirs[i], target_dirs[i])) {
@@ -38,9 +39,10 @@ int main(void) {
         }
         directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
     }
+
+    post_handling(&arena_scratch, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
     printf("Directories successfully synced\n");
 
-    //post_handling("", char *target_directory)
 
     return 0;
 }
@@ -88,7 +90,6 @@ bool pre_handling(const char *source_dir, const char *target_dir) {
         return false;
     }
     if (!directory_exists(target_dir)) {
-        printf("Target directory `%s` does not exist. Creating...\n", target_dir);
         if (mkdir(target_dir, 0777) != 0 && errno != EEXIST) {
             fprintf(stderr, "Failed to create `%s`: %s\n", target_dir, strerror(errno));
             return false;
@@ -106,4 +107,19 @@ bool pre_handling(const char *source_dir, const char *target_dir) {
 // and delete non-matching files
 // Don't forget to close files and delete the dummy directory as well
 
-// beep
+void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
+    // Manually Get the file paths for creating a temporary directory in the
+    // project folder
+    mkdir("tmp", 0777);  // parent must exist; fine if it already does
+    for (size_t i = 0; i < source_dirs_size; i++) {
+        const char *source = source_dirs[i];
+        const char *slash = strrchr(source, '/');
+        const char *name = slash ? slash + 1 : source;
+        char *path = file_path_concatenate(arena, "tmp", name);
+        printf("PATH: %s\n", path);
+        if (mkdir(path, 0777) != 0) {
+            perror(path);
+        }
+    }
+    arena->current_offset = 0;
+}
