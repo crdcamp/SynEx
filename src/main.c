@@ -5,8 +5,8 @@
 #include "../include/arena.h"
 #include "../include/sync.h"
 
-int directory_empty(const char *file_path);
 bool directory_exists(const char *file_path);
+int directory_empty(const char *file_path);
 bool pre_handling(const char *source_dir, const char *target_dir);
 void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir);
 
@@ -22,13 +22,18 @@ int main(void) {
 
     // Define source and target directories. The arrays must be aligned
     char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents"};
-    char *target_dirs[] = {"/Volumes/CRCSSD/Desktop", "/Volumes/CRCSSD/Documents"}; // The creation of this target path array will eventually be automated and based on `source_dirs`
+    // Will convert this to a base path that's based on `source_dirs`
+    // No need for this to be an array
+    char *target_dirs[] = {"/Volumes/CRCSSD/Desktop", "/Volumes/CRCSSD/Documents"};
 
     // Prehandling and syncing for individual directories
     size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
     size_t target_dirs_size = sizeof(target_dirs) / sizeof(target_dirs[0]);
+
+    // Temporary error handling for the currently sh***y data structures
+    // I'm temporarily using here. Won't be neccesarry when `source_dirs` is
+    // acting as a base path for `target_dirs`
     if (source_dirs_size != target_dirs_size) {
-        printf("Error: An equal number of source and target directories must be provided\nSource directories count: %zu\nTarget directories count: %zu\n", source_dirs_size, target_dirs_size);
         return 1;
     }
 
@@ -110,9 +115,7 @@ bool pre_handling(const char *source_dir, const char *target_dir) {
 // Clean up the root of the target directory
 void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
     size_t checkpoint = arena->current_offset;
-    // Manually Get the file paths for creating a temporary directory in the
-    // project folder
-    mkdir("tmp", 0777);  // parent must exist; fine if it already does
+    mkdir("tmp", 0777);
     for (size_t i = 0; i < source_dirs_size; i++) {
         char *source = source_dirs[i];
         char *slash = strrchr(source, '/');
@@ -124,9 +127,7 @@ void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, c
         }
     }
 
-    // Now we just need to replicate what happens in sync.c to delete
-    // unwanted files in the target root directory
-
+    // Don't forget to close any files that might need to be closed
     directory_delete("tmp");
     arena->current_offset = checkpoint;
 }
