@@ -22,7 +22,7 @@ FTSENT *children_get_list(FTS *handle);
 int by_name(const FTSENT **a, const FTSENT **b);
 
 // File operations
-char *file_path_concatenate(Arena *arena_scratch, char *base_path, char *file_name);
+char *file_path_concatenate(Arena *arena, char *base_path, char *file_name);
 FTSENT *files_skip(FTSENT *entry);
 int file_type(FTSENT *entry);
 void file_copy(const char *source, const char *target);
@@ -30,7 +30,7 @@ void file_delete(char *file_path);
 void directory_copy(const char *source, const char *target);
 void directory_delete(char *file_path);
 void file_unhandled_type(FTSENT *s, FTSENT *t);
-void directories_sync(Arena *arena_scratch, char *source, char *target);
+void directories_sync(Arena *arena, char *source, char *target);
 
 // For error printing (this can almost certainly be done without defining this struct)
 static const char *FTS_INFO_NAME(unsigned short info) {

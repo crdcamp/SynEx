@@ -83,9 +83,9 @@ Provide a scratch arena, base path, and file name to concatenate
 the base path and file name to create a full path using the scratch arena.
 It is recommended to reset the scratch arena after the file path is no longer needed.
 */
-char *file_path_concatenate(Arena *arena_scratch, char *base_path, char *file_name) {
+char *file_path_concatenate(Arena *arena, char *base_path, char *file_name) {
     char *file_name_array[3] = {base_path, "/", file_name};
-    char *file_path = arena_string_concat(arena_scratch, file_name_array, 3);
+    char *file_path = arena_string_concat(arena, file_name_array, 3);
 
     return file_path;
 }
@@ -151,12 +151,12 @@ void file_unhandled_type(FTSENT *source, FTSENT *target) {
     exit(EXIT_FAILURE);
 }
 
-void directories_sync(Arena *arena_scratch, char *source_directory, char *target_directory) {
+void directories_sync(Arena *arena, char *source_directory, char *target_directory) {
     if (source_directory == NULL || target_directory == NULL) {
         return;
     }
 
-    const size_t arena_mark = arena_scratch->current_offset;
+    const size_t arena_mark = arena->current_offset;
 
     char *source_directory_fts[] = {source_directory, NULL};
     char *target_directory_fts[] = {target_directory, NULL};
@@ -179,7 +179,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
     FTSENT *s = source_children;
     FTSENT *t = target_children;
     while (s != NULL || t != NULL) {
-        arena_scratch->current_offset = arena_mark;
+        arena->current_offset = arena_mark;
         s = files_skip(s);
         t = files_skip(t);
 
@@ -187,13 +187,13 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         // So, we copy the remaining files in the current source directory to the target directory, and advance only `s`
         if (t == NULL) {
             while (s != NULL) {
-                arena_scratch->current_offset = arena_mark;
+                arena->current_offset = arena_mark;
                 s = files_skip(s);
                 if (s == NULL) break;
 
                 int s_type = file_type(s);
-                char *source_path_copy = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
-                char *target_path_copy = file_path_concatenate(arena_scratch, target_directory, s->fts_name);
+                char *source_path_copy = file_path_concatenate(arena, s->fts_path, s->fts_name);
+                char *target_path_copy = file_path_concatenate(arena, target_directory, s->fts_name);
 
                 // If it's a populated directory
                 if (s_type == 1) {
@@ -217,12 +217,12 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         // So, we delete the remaining files in the current target directory, and advance only `t`
         if (s == NULL) {
             while (t != NULL) {
-                arena_scratch->current_offset = arena_mark;
+                arena->current_offset = arena_mark;
                 t = files_skip(t);
                 if (t == NULL) break;
 
                 int t_type = file_type(t);
-                char *target_path_delete = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
+                char *target_path_delete = file_path_concatenate(arena, t->fts_path, t->fts_name);
 
                 // If it's a populated directory
                 if (t_type == 1) {
@@ -243,9 +243,9 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
         // Otherwise, `s` and `t` are not NULL and we can use string comparisons
         else {
             int string_comparison = strcmp(s->fts_name, t->fts_name);
-            char *source_path = file_path_concatenate(arena_scratch, s->fts_path, s->fts_name);
-            char *target_path = file_path_concatenate(arena_scratch, t->fts_path, t->fts_name);
-            char *target_path_copy = file_path_concatenate(arena_scratch, t->fts_path, s->fts_name);
+            char *source_path = file_path_concatenate(arena, s->fts_path, s->fts_name);
+            char *target_path = file_path_concatenate(arena, t->fts_path, t->fts_name);
+            char *target_path_copy = file_path_concatenate(arena, t->fts_path, s->fts_name);
 
             int s_type = file_type(s);
             int t_type = file_type(t);
@@ -258,7 +258,7 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
                 if ((s_type == 1) && (t_type == 1)) {
                     // We only want to recurse into directories that have matching names
                     // Otherwise... it wouldn't make any sense to recurse!
-                    directories_sync(arena_scratch, source_path, target_path);
+                    directories_sync(arena, source_path, target_path);
                     s = s->fts_link;
                     t = t->fts_link;
                     continue;
@@ -339,5 +339,5 @@ void directories_sync(Arena *arena_scratch, char *source_directory, char *target
     }
     fts_close(source_handle);
     fts_close(target_handle);
-    arena_scratch->current_offset = arena_mark;
+    arena->current_offset = arena_mark;
 }

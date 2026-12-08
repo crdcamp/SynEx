@@ -15,10 +15,10 @@ void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, c
 int main(void) {
     // Create a scratch arena and sync directories
     size_t arena_scratch_buffer_size = PATH_MAX*4;
-    Arena arena_scratch = {0};
+    Arena arena = {0};
     _Alignas(DEFAULT_ALIGNMENT) unsigned char arena_scratch_buffer[arena_scratch_buffer_size];
     size_t arena_scratch_buffer_length = sizeof(arena_scratch_buffer) / sizeof(arena_scratch_buffer[0]);
-    arena_init(&arena_scratch, arena_scratch_buffer, arena_scratch_buffer_length);
+    arena_init(&arena, arena_scratch_buffer, arena_scratch_buffer_length);
 
     // Define source and target directories. The arrays must be aligned
     char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents"};
@@ -41,9 +41,9 @@ int main(void) {
         if (!pre_handling(source_dirs[i], target_dirs[i])) {
             continue;
         }
-        directories_sync(&arena_scratch, source_dirs[i], target_dirs[i]);
+        directories_sync(&arena, source_dirs[i], target_dirs[i]);
     }
-    post_handling(&arena_scratch, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
+    post_handling(&arena, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
     printf("Directories successfully synced\n");
 
     return 0;
@@ -181,6 +181,31 @@ void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, c
                 else file_unhandled_type(s, t);
 
                 s = s->fts_link;
+            }
+        }
+
+        if (s == NULL) {
+            while (t != NULL) {
+                arena->current_offset = arena_mark;
+                t = files_skip(t);
+                if (t == NULL) break;
+
+                int t_type = file_type(t);
+                char *target_path_delete = file_path_concatenate(arena, t->fts_path, t->fts_name);
+
+                // If it's a populated directory
+                if (t_type == 1) {
+                    // printf("Deleting target directory: %s\n\n", target_path_delete);
+                    directory_delete(target_path_delete);
+                }
+                // If it's a file, symlink, or empty directory
+                else if ((t_type == 2) || (t_type == 3)) {
+                    // printf("Deleting target file: %s\n\n", target_path_delete);
+                    file_delete(target_path_delete);
+                }
+                else file_unhandled_type(s, t);
+
+                t = t->fts_link;
             }
         }
     }
