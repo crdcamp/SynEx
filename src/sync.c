@@ -151,15 +151,15 @@ void file_unhandled_type(FTSENT *source, FTSENT *target) {
     exit(EXIT_FAILURE);
 }
 
-void directories_sync(Arena *arena, char *source_directory, char *target_directory) {
-    if (source_directory == NULL || target_directory == NULL) {
+void directories_sync(Arena *arena, char *source_dir, char *target_dir) {
+    if (source_dir == NULL || target_dir == NULL) {
         return;
     }
 
     const size_t arena_mark = arena->current_offset;
 
-    char *source_directory_fts[] = {source_directory, NULL};
-    char *target_directory_fts[] = {target_directory, NULL};
+    char *source_directory_fts[] = {source_dir, NULL};
+    char *target_directory_fts[] = {target_dir, NULL};
 
     FTS *source_handle = fts_open(source_directory_fts, FTS_PHYSICAL, by_name);
     if (source_handle == NULL) {
@@ -193,7 +193,7 @@ void directories_sync(Arena *arena, char *source_directory, char *target_directo
 
                 int s_type = file_type(s);
                 char *source_path_copy = file_path_concatenate(arena, s->fts_path, s->fts_name);
-                char *target_path_copy = file_path_concatenate(arena, target_directory, s->fts_name);
+                char *target_path_copy = file_path_concatenate(arena, target_dir, s->fts_name);
 
                 // If it's a populated directory
                 if (s_type == 1) {
