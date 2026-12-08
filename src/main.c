@@ -111,6 +111,8 @@ bool pre_validation(const char *source_dir, const char *target_dir) {
 // Don't forget to close files and delete the dummy directory as well
 
 // Clean up the root of the target directory
+// Had to effectively copy and paste most of `directories_sync` since
+// its use of recursion doesn't make it reusable here
 void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
     printf("Validating output directories...\n");
     size_t arena_mark = arena->current_offset;
