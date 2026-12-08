@@ -28,9 +28,18 @@ FTSENT *children_get_list(FTS *handle) {
     return children_list;
 }
 
-// Rename this. It will need to be general purpose later
-// Skip Apple-specific files generated for spotlight indexing to avoid future compatibility issues
-static const char *const skip_files[] = {".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes", "System Volume Information", ".localized"};
+// Skip file to avoid compatibility issues and wasted processing
+static const char *const skip_files[] = {
+    // macOS
+    ".DS_Store", ".Spotlight-V100", ".fseventsd", ".Trashes", ".localized",
+    ".TemporaryItems", ".DocumentRevisions-V100", ".AppleDouble",
+    ".LSOverride", ".apdisk", ".VolumeIcon.icns",
+    ".com.apple.timemachine.donotpresent",
+    "__MACOSX",
+    "Icon\r",
+    // Linux
+    "lost+found", ".directory",
+};
 static const size_t skip_files_size = sizeof(skip_files) / sizeof(skip_files[0]);
 FTSENT *files_skip(FTSENT *entry) {
     while (entry != NULL) {
@@ -57,6 +66,7 @@ FTSENT *files_skip(FTSENT *entry) {
 // Determine file type and return it's indication as a single integer
 int file_type(FTSENT *entry) {
     int result;
+    // This should be a switch statement
     if (entry != NULL) {
         if ((entry->fts_info == FTS_D) && (entry->fts_statp->st_size > 0)) result = 1; // Populated directory
         else if ((entry->fts_info == FTS_F) || (entry->fts_info == FTS_SL)) result = 2; // File or symlink
