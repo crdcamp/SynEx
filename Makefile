@@ -1,13 +1,13 @@
 #CFLAGS = -Wall -Wunused-parameter -Wpadded -Wextra
 
 main:
-	cc src/main.c src/sync.c src/arena.c -o src/main
+	cc src/main.c src/sync.c src/arena.c -o src/sync
 
 debug:
-	cc -g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer src/main.c src/sync.c src/arena.c -o src/main
+	cc -g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer src/main.c src/sync.c src/arena.c -o src/sync
 
 run:
-	./src/main
+	./src/sync
 
 clean:
-	rm -f src/main
+	rm -f src/sync
