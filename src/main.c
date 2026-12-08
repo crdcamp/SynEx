@@ -7,8 +7,8 @@
 
 bool directory_exists(const char *file_path);
 int directory_empty(const char *file_path);
-bool pre_handling(const char *source_dir, const char *target_dir);
-void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir);
+bool pre_validation(const char *source_dir, const char *target_dir);
+void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir);
 
 // NOTE: The directory path handling here is a bit more hard coded than I'd like it to be
 // however, I'm going to come back to this project another time, since it now works as intended
@@ -38,12 +38,12 @@ int main(void) {
 
     printf("Syncing directories...\n");
     for (size_t i = 0; i < source_dirs_size; i++) {
-        if (!pre_handling(source_dirs[i], target_dirs[i])) {
+        if (!pre_validation(source_dirs[i], target_dirs[i])) {
             continue;
         }
         directories_sync(&arena, source_dirs[i], target_dirs[i]);
     }
-    post_handling(&arena, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
+    post_validation(&arena, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
     printf("Directories successfully synced\n");
 
     return 0;
@@ -82,7 +82,8 @@ int directory_empty(const char *file_path) {
 }
 
 // Returns true only if the pair is safe to sync
-bool pre_handling(const char *source_dir, const char *target_dir) {
+bool pre_validation(const char *source_dir, const char *target_dir) {
+    printf("Validating input directories\n")
     if (!directory_exists(source_dir)) {
         fprintf(stderr, "Error: Source directory `%s` does not exist\n", source_dir);
         return false;
@@ -104,15 +105,15 @@ bool pre_handling(const char *source_dir, const char *target_dir) {
 // Create a dummy directory that's just a copy of the file names and the target directory root structure
 // This will be `dummy_dir`
 
-// Using the `dummy_dir`, create a function called `post_handling` that compares
+// Using the `dummy_dir`, create a function called `post_validation` that compares
 // the root children of the dummy directory with the root children of the source directory
 // and delete non-matching files
 // Don't forget to close files and delete the dummy directory as well
 
 // Clean up the root of the target directory
-void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
-    printf("\n\n");
-    const size_t arena_mark = arena->current_offset;
+void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
+    printf("Validating output directories\n");
+    size_t arena_mark = arena->current_offset;
     char *tmp = "tmp";
     mkdir(tmp, 0777);
     for (size_t i = 0; i < source_dirs_size; i++) {
@@ -130,18 +131,13 @@ void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, c
     char *tmp_fts[] = {tmp, NULL};
     FTS *tmp_handle = fts_open(tmp_fts, FTS_PHYSICAL, by_name);
     FTSENT *tmp_dir_children = children_get_list(tmp_handle);
-    printf("\nTMP CHILDREN:\n");
-    FTSENT *s = tmp_dir_children;
-    while (s != NULL) {
-        printf("%s\n", s->fts_name);
-        s = s->fts_link;
-    }
 
     // Create a list of the target root files
     char *target_root_fts[] = {target_dir, NULL};
     FTS *target_root_handle = fts_open(target_root_fts, FTS_PHYSICAL, by_name);
     FTSENT *target_root_children = children_get_list(target_root_handle);
-    printf("\nTARGET ROOT CHILDREN:\n");
+
+    FTSENT *s = tmp_dir_children;
     FTSENT *t = target_root_children;
     while (t != NULL) {
         t = files_skip(t);
@@ -208,6 +204,8 @@ void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, c
                 t = t->fts_link;
             }
         }
+
+
     }
 
 
