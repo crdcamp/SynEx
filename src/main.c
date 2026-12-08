@@ -112,7 +112,7 @@ bool pre_handling(const char *source_dir, const char *target_dir) {
 // Clean up the root of the target directory
 void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
     printf("\n\n");
-    size_t checkpoint = arena->current_offset;
+    const size_t arena_mark = arena->current_offset;
     char *tmp = "tmp";
     mkdir(tmp, 0777);
     for (size_t i = 0; i < source_dirs_size; i++) {
@@ -131,10 +131,10 @@ void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, c
     FTS *tmp_handle = fts_open(tmp_fts, FTS_PHYSICAL, by_name);
     FTSENT *tmp_dir_children = children_get_list(tmp_handle);
     printf("\nTMP CHILDREN:\n");
-    FTSENT *tmp_ptr = tmp_dir_children;
-    while (tmp_ptr != NULL) {
-        printf("%s\n", tmp_ptr->fts_name);
-        tmp_ptr = tmp_ptr->fts_link;
+    FTSENT *s = tmp_dir_children;
+    while (s != NULL) {
+        printf("%s\n", s->fts_name);
+        s = s->fts_link;
     }
 
     // Create a list of the target root files
@@ -142,14 +142,50 @@ void post_handling(Arena *arena, char *source_dirs[], size_t source_dirs_size, c
     FTS *target_root_handle = fts_open(target_root_fts, FTS_PHYSICAL, by_name);
     FTSENT *target_root_children = children_get_list(target_root_handle);
     printf("\nTARGET ROOT CHILDREN:\n");
-    FTSENT *target_ptr = target_root_children;
-    while (target_ptr != NULL) {
-        target_ptr = files_skip(target_ptr);
-        printf("%s\n", target_ptr->fts_name);
-        target_ptr = target_ptr->fts_link;
+    FTSENT *t = target_root_children;
+    while (t != NULL) {
+        t = files_skip(t);
+        printf("%s\n", t->fts_name);
+        t = t->fts_link;
     }
 
-    // Don't forget to close any files that might need to be closed
+
+    // Mimic the file deletion/creation found in `sync.c` to
+    // delete files from `t` that are not found in `s`
+    while (s != NULL || t != NULL) {
+        arena->current_offset = arena_mark;
+        t = files_skip(t);
+
+        if (t == NULL) {
+            while (s != NULL) {
+                arena->current_offset = arena_mark;
+                s = files_skip(s);
+                if (s == NULL) break;
+
+                int s_type = file_type(s);
+                char *source_path_copy = file_path_concatenate(arena, s->fts_path, s->fts_name);
+                char *target_path_copy = file_path_concatenate(arena, target_dir, s->fts_name);
+
+                // If it's a populated directory
+                if (s_type == 1) {
+                    // printf("Source copy path:    %s\n", source_path_copy);
+                    // printf("Target copy path:    %s\n\n", target_path_copy);
+                    directory_copy(source_path_copy, target_path_copy);
+                }
+                // If it's a file, symlink, or empty directory
+                else if ((s_type == 2) || (s_type == 3)) {
+                    // printf("Copying source file: %s\n", source_path_copy);
+                    // printf("Into target file:    %s\n\n", target_path_copy);
+                    file_copy(source_path_copy, target_path_copy);
+                }
+                else file_unhandled_type(s, t);
+
+                s = s->fts_link;
+            }
+        }
+    }
+
+
     //directory_delete("tmp");
     fts_close(tmp_handle);
     fts_close(target_root_handle);
