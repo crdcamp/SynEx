@@ -7,7 +7,6 @@
 
 bool directory_exists(const char *file_path);
 int directory_empty(const char *file_path);
-bool pre_validation(const char *source_dir, const char *target_dir);
 void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir);
 
 // NOTE: The directory path handling here is a bit more hard coded than I'd like it to be
@@ -43,10 +42,21 @@ int main(void) {
         target_dirs[i] = target_dir_path;
     }
 
-    // Prehandle and sync directories individually
+    // Ensure directories exists and sync directories individually
     for (size_t i = 0; i < source_dirs_size; i++) {
-        if (!pre_validation(source_dirs[i], target_dirs[i])) {
-            return 0;
+        if (!directory_exists(source_dirs[i])) {
+            fprintf(stderr, "Error: Source directory `%s` does not exist\n", source_dirs[i]);
+            return 1;
+        }
+        if (directory_empty(source_dirs[i]) != 0) {
+            fprintf(stderr, "Error: Source `%s` is empty or unreadable\n", source_dirs[i]);
+            return 1;
+        }
+        if (!directory_exists(target_dirs[i])) {
+            if (mkdir(target_dirs[i], 0777) != 0 && errno != EEXIST) {
+                fprintf(stderr, "Failed to create `%s`: %s\n", target_dirs[i], strerror(errno));
+                return 1;
+            }
         }
         printf("Syncing source `%s` and target `%s`\n", source_dirs[i], target_dirs[i]);
         directories_sync(&arena, source_dirs[i], target_dirs[i]);
@@ -90,38 +100,9 @@ int directory_empty(const char *file_path) {
     return result;
 }
 
-// Returns true only if the pair is safe to sync
-bool pre_validation(const char *source_dir, const char *target_dir) {
-    if (!directory_exists(source_dir)) {
-        fprintf(stderr, "Error: Source directory `%s` does not exist\n", source_dir);
-        return false;
-    }
-    if (directory_empty(source_dir) != 0) {
-        fprintf(stderr, "Error: Source `%s` is empty or unreadable\n", source_dir);
-        return false;
-    }
-
-    if (!directory_exists(target_dir)) {
-        if (mkdir(target_dir, 0777) != 0 && errno != EEXIST) {
-            fprintf(stderr, "Failed to create `%s`: %s\n", target_dir, strerror(errno));
-            return false;
-        }
-    }
-    return true;
-}
-
-
-// Create a dummy directory that's just a copy of the file names and the target directory root structure
-// This will be `dummy_dir`
-
-// Using the `dummy_dir`, create a function called `post_validation` that compares
-// the root children of the dummy directory with the root children of the source directory
-// and delete non-matching files
-// Don't forget to close files and delete the dummy directory as well
-
 // Clean up the root of the target directory
 // Had to effectively copy and paste most of `directories_sync` since
-// its use of recursion doesn't make it reusable here
+// its use of recursion doesn't make it reusable here and implementing flags for recursion is more of a hassle than this approach
 void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir) {
     printf("Validating output directories...\n");
     size_t arena_mark = arena->current_offset;
