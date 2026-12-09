@@ -289,8 +289,8 @@ void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size,
                     t = t->fts_link;
                     continue;
                 }
+                else file_unhandled_type(s, t);
             }
-            else file_unhandled_type(s, t);
         }
     }
     fts_close(tmp_handle);
