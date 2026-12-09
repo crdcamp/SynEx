@@ -12,6 +12,15 @@ void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size,
 // NOTE: The directory path handling here is a bit more hard coded than I'd like it to be
 // however, I'm going to come back to this project another time, since it now works as intended
 int main(void) {
+    char *target_dir_base = "/Volumes/CRCSSD";
+    // Check if the target directory is a path to an external drive and if the drive is connected
+    if (strstr(target_dir_base, "/Volumes") != NULL) {
+        if (!directory_exists(target_dir_base)) {
+            printf("Target directory is an external drive that is not connected or does not exist. Please check your external drive's connection\n");
+            return false;
+        }
+    }
+
     // Create a scratch arena and sync directories
     size_t arena_scratch_buffer_size = PATH_MAX*4;
     Arena arena = {0};
@@ -22,15 +31,6 @@ int main(void) {
     // Define source and target directories. The arrays must be aligned
     char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents"};
     size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
-    char *target_dir_base = "/Volumes/CRCSSD";
-
-    // Check if the target directory is a path to an external drive and if the drive is connected
-    if (strstr(target_dir_base, "/Volumes") != NULL) {
-        if (!directory_exists(target_dir_base)) {
-            printf("Target directory is an external drive that is not connected or does not exist. Please check your external drive's connection\n");
-            return false;
-        }
-    }
 
     // Create target directories based on source directory paths
     char *target_dirs[source_dirs_size];
