@@ -23,9 +23,17 @@ int main(void) {
     // Define source and target directories. The arrays must be aligned
     char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents"};
     size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
+    char *target_dir_base = "/Volumes/CRCSSD";
+
+    // Check if the target directory is a path to an external drive and if the drive is connected
+    if (strstr(target_dir_base, "/Volumes") != NULL) {
+        if (!directory_exists(target_dir_base)) {
+            printf("Target directory is an external drive that is not connected or does not exist. Please check your external drive's connection\n");
+            return false;
+        }
+    }
 
     // Create target directories based on source directory paths
-    char *target_dir_base = "/Volumes/CRCSSD";
     char *target_dirs[source_dirs_size];
     for (size_t i = 0; i < source_dirs_size; i++) {
         char *source_dir = source_dirs[i];
@@ -35,12 +43,12 @@ int main(void) {
         target_dirs[i] = target_dir_path;
     }
 
-    // Prehandling and syncing for individual directories
-    printf("Syncing directories...\n");
+    // Prehandle and sync directories individually
     for (size_t i = 0; i < source_dirs_size; i++) {
         if (!pre_validation(source_dirs[i], target_dirs[i])) {
-            continue;
+            return 0;
         }
+        printf("Syncing source `%s` and target `%s`\n", source_dirs[i], target_dirs[i]);
         directories_sync(&arena, source_dirs[i], target_dirs[i]);
     }
 
@@ -53,7 +61,7 @@ int main(void) {
 bool directory_exists(const char *file_path) {
     struct stat st;
     if (stat(file_path, &st) == 0) {
-        return S_ISDIR(st.st_mode);
+        return true;
     }
     if (errno == ENOENT || errno == ENOTDIR) {
         return false;
@@ -84,15 +92,15 @@ int directory_empty(const char *file_path) {
 
 // Returns true only if the pair is safe to sync
 bool pre_validation(const char *source_dir, const char *target_dir) {
-    printf("Validating input directories...\n");
     if (!directory_exists(source_dir)) {
         fprintf(stderr, "Error: Source directory `%s` does not exist\n", source_dir);
         return false;
     }
-    if (directory_empty(source_dir) != 0) {  // empty OR error
+    if (directory_empty(source_dir) != 0) {
         fprintf(stderr, "Error: Source `%s` is empty or unreadable\n", source_dir);
         return false;
     }
+
     if (!directory_exists(target_dir)) {
         if (mkdir(target_dir, 0777) != 0 && errno != EEXIST) {
             fprintf(stderr, "Failed to create `%s`: %s\n", target_dir, strerror(errno));
