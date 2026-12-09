@@ -1,6 +1,6 @@
 # Overview
 
-This project syncs individual directories of the user's choice to an external drive (*SynEx*), or any target directory of your choice. It's a complete overhaul of a [previous project](https://github.com/crdcamp/transfer-to-external-drive), where code compares the source and target directory trees, then updates the target to exactly match the source, thus copying new or changed files and removing any that no longer exist in the source.
+This project syncs individual directories of the user's choice to an external drive (*SynEx*), or any target directory of your choice. The code compares the source and target directory trees, then updates the target to exactly match the source, thus copying new or changed files and removing any that no longer exist in the source.
 
 # Usage
 
