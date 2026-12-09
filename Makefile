@@ -7,7 +7,7 @@ debug:
 	cc -g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer src/main.c src/sync.c src/arena.c -o src/sync
 
 run:
-	./src/sync
+	time ./src/sync
 
 clean:
 	rm -f src/sync
