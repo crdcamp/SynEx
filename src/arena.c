@@ -1,14 +1,5 @@
 #include "../include/arena.h"
 
-// Temporary function
-void arena_print_info(Arena *arena) {
-    printf("%zu/%zu bytes (%.2f%%)\n",
-           arena->current_offset,
-           arena->buffer_length,
-           100.0 * (double)arena->current_offset / (double)arena->buffer_length);
-    return;
-}
-
 // Initialize and empty arena
 void arena_init(Arena *arena, void *buffer, size_t buffer_length) {
     arena->buffer = buffer;
@@ -97,14 +88,4 @@ char *arena_string_concat(Arena *arena, char **strings, size_t element_count) {
     *current_ptr = '\0';
 
     return arena_string;
-}
-
-size_t arena_checkpoint(Arena *arena) {
-    return arena->current_offset;
-}
-
-// Restore the arena to a previously saved offset, freeing everything allocated since
-void arena_rewind(Arena *arena, size_t checkpoint) {
-    assert(checkpoint <= arena->current_offset);
-    arena->current_offset = checkpoint;
 }

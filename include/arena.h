@@ -17,8 +17,6 @@ typedef struct {
     size_t buffer_length;
 } Arena;
 
-void arena_print_info(Arena *arena);
-
 // Initialization and allocation
 void arena_init(Arena *arena, void *buffer, size_t buffer_length);
 bool is_power_of_two(uintptr_t x);
@@ -27,8 +25,5 @@ void *arena_allocate(Arena *arena, size_t size, size_t align);
 // Storage and retrieval
 void *arena_string_duplicate(Arena *arena, char *string, size_t string_size);
 char *arena_string_concat(Arena *arena, char **string_array, size_t element_count);
-// Checkpoint handling
-size_t arena_checkpoint(Arena *arena);
-void arena_rewind(Arena *arena, size_t checkpoint);
 
 #endif
