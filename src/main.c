@@ -22,20 +22,20 @@ int main(void) {
 
     // Define source and target directories. The arrays must be aligned
     char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents"};
-    // Will convert this to a base path that's based on `source_dirs`. No need for this to be an array
-    char *target_dirs[] = {"/Volumes/CRCSSD/Desktop", "/Volumes/CRCSSD/Documents"};
-
-    // Prehandling and syncing for individual directories
     size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
-    size_t target_dirs_size = sizeof(target_dirs) / sizeof(target_dirs[0]);
 
-    // Temporary error handling for the currently sh***y data structures
-    // I'm temporarily using here. Won't be neccesarry when `source_dirs` is
-    // acting as a base path for `target_dirs`
-    if (source_dirs_size != target_dirs_size) {
-        return 1;
+    // Create target directories based on source directory paths
+    char *target_dir_base = "/Volumes/CRCSSD";
+    char *target_dirs[source_dirs_size];
+    for (size_t i = 0; i < source_dirs_size; i++) {
+        char *source_dir = source_dirs[i];
+        char *slash = strrchr(source_dir, '/');
+        char *name = slash ? slash + 1 : source_dir;
+        char *target_dir_path = file_path_concatenate(&arena, target_dir_base, name);
+        target_dirs[i] = target_dir_path;
     }
 
+    // Prehandling and syncing for individual directories
     printf("Syncing directories...\n");
     for (size_t i = 0; i < source_dirs_size; i++) {
         if (!pre_validation(source_dirs[i], target_dirs[i])) {
@@ -43,6 +43,7 @@ int main(void) {
         }
         directories_sync(&arena, source_dirs[i], target_dirs[i]);
     }
+
     post_validation(&arena, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
     printf("Directories successfully synced\n");
 
