@@ -29,7 +29,7 @@ int main(void) {
     arena_init(&arena, arena_scratch_buffer, arena_scratch_buffer_length);
 
     // Define source and target directories. The arrays must be aligned
-    char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents"};
+    char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents", "/Users/christiancamp/.config"};
     size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
 
     // Create target directories based on source directory paths
