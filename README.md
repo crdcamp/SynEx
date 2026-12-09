@@ -6,8 +6,6 @@ This project syncs individual directories of the user's choice to an external dr
 
 To get started with personal use, you'll want to clone the repo and adjust the source and target file paths found in [`main.c`](src/main.c) to your preferences:
 
-* *Note: I considered making the file paths command-line arguments, yet for my purposes that just adds unnecessary additional typing in the terminal.*
-
 ```bash
 git clone https://github.com/crdcamp/SynEx.git && cd SynEx
 ```
