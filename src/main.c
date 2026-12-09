@@ -65,6 +65,8 @@ int main(void) {
     post_validation(&arena, source_dirs, source_dirs_size, "/Volumes/CRCSSD");
     printf("Directories successfully synced\n");
 
+    arena.current_offset = 0;
+
     return 0;
 }
 
