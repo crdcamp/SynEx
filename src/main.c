@@ -9,8 +9,6 @@ bool directory_exists(const char *file_path);
 int directory_empty(const char *file_path);
 void post_validation(Arena *arena, char *source_dirs[], size_t source_dirs_size, char *target_dir);
 
-// NOTE: The directory path handling here is a bit more hard coded than I'd like it to be
-// however, I'm going to come back to this project another time, since it now works as intended
 int main(void) {
     char *target_dir_base = "/Volumes/CRCSSD";
     // Check if the target directory is a path to an external drive and if the drive is connected
@@ -28,7 +26,7 @@ int main(void) {
     size_t arena_scratch_buffer_length = sizeof(arena_scratch_buffer) / sizeof(arena_scratch_buffer[0]);
     arena_init(&arena, arena_scratch_buffer, arena_scratch_buffer_length);
 
-    // Define source and target directories. The arrays must be aligned
+    // Define source and target directories
     char *source_dirs[] = {"/Users/christiancamp/Desktop", "/Users/christiancamp/Documents", "/Users/christiancamp/.config"};
     size_t source_dirs_size = sizeof(source_dirs) / sizeof(source_dirs[0]);
 
